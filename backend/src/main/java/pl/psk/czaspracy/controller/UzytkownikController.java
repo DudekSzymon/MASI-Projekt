@@ -1,0 +1,53 @@
+package pl.psk.czaspracy.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import pl.psk.czaspracy.dto.EdytujUzytkownikaRequest;
+import pl.psk.czaspracy.dto.UtworzUzytkownikaRequest;
+import pl.psk.czaspracy.dto.UzytkownikDto;
+import pl.psk.czaspracy.service.UzytkownikService;
+
+import java.util.List;
+
+/** REST API zarzadzania kontami uzytkownikow (UC10). */
+@RestController
+@RequestMapping("/api/uzytkownicy")
+public class UzytkownikController {
+
+    private final UzytkownikService serwis;
+
+    public UzytkownikController(UzytkownikService serwis) {
+        this.serwis = serwis;
+    }
+
+    @GetMapping
+    public List<UzytkownikDto> lista() {
+        return serwis.listaUzytkownikow();
+    }
+
+    @GetMapping("/{id}")
+    public UzytkownikDto pobierz(@PathVariable Long id) {
+        return serwis.pobierzUzytkownika(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public UzytkownikDto utworz(@RequestBody UtworzUzytkownikaRequest dane) {
+        return serwis.utworzUzytkownika(dane);
+    }
+
+    @PutMapping("/{id}")
+    public UzytkownikDto edytuj(@PathVariable Long id, @RequestBody EdytujUzytkownikaRequest dane) {
+        return serwis.edytujUzytkownika(id, dane);
+    }
+
+    @PostMapping("/{id}/zablokuj")
+    public UzytkownikDto zablokuj(@PathVariable Long id) {
+        return serwis.zablokujKonto(id);
+    }
+
+    @PostMapping("/{id}/odblokuj")
+    public UzytkownikDto odblokuj(@PathVariable Long id) {
+        return serwis.odblokujKonto(id);
+    }
+}

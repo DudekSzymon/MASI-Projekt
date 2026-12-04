@@ -1,5 +1,6 @@
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import StronaStartowa from './pages/StronaStartowa'
+import Logowanie from './pages/Logowanie'
 import PanelPracownika from './pages/PanelPracownika'
 import PanelKierownika from './pages/PanelKierownika'
 import PanelAdministratora from './pages/PanelAdministratora'
@@ -8,8 +9,14 @@ import { useAktualnyUzytkownik } from './uzytkownik/kontekst'
 const NAZWY_ROL = { PRACOWNIK: 'pracownik', KIEROWNIK: 'kierownik', ADMINISTRATOR: 'administrator' } as const
 
 export default function App() {
-  const { uzytkownik, uzytkownicy, wybierz } = useAktualnyUzytkownik()
+  const { uzytkownik, wyloguj } = useAktualnyUzytkownik()
+  const navigate = useNavigate()
   const rola = uzytkownik?.rola
+
+  function obsluzWylogowanie() {
+    wyloguj()
+    navigate('/logowanie')
+  }
 
   return (
     <>
@@ -21,25 +28,37 @@ export default function App() {
           {rola === 'KIEROWNIK' && <NavLink to="/kierownik">Mój dział</NavLink>}
           {rola === 'ADMINISTRATOR' && <NavLink to="/administrator">Administracja</NavLink>}
         </nav>
-        {/* TYMCZASOWO zamiast logowania (JWT w przygotowaniu) */}
-        <label className="wybor-uzytkownika">
-          <span>Zalogowany jako:</span>
-          <select value={uzytkownik?.id ?? ''} onChange={(e) => wybierz(Number(e.target.value))}>
-            {uzytkownicy.length === 0 && <option value="">brak kont</option>}
-            {uzytkownicy.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.imie} {u.nazwisko} ({NAZWY_ROL[u.rola]})
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="uzytkownik-panel">
+          {uzytkownik ? (
+            <>
+              <span>
+                {uzytkownik.imie} {uzytkownik.nazwisko} ({NAZWY_ROL[uzytkownik.rola]})
+              </span>
+              <button type="button" className="przycisk-wyloguj" onClick={obsluzWylogowanie}>
+                Wyloguj
+              </button>
+            </>
+          ) : (
+            <NavLink to="/logowanie">Zaloguj się</NavLink>
+          )}
+        </div>
       </header>
       <main className="tresc">
         <Routes>
           <Route path="/" element={<StronaStartowa />} />
-          <Route path="/pracownik" element={<PanelPracownika key={uzytkownik?.id ?? 0} />} />
-          <Route path="/kierownik" element={<PanelKierownika />} />
-          <Route path="/administrator" element={<PanelAdministratora />} />
+          <Route path="/logowanie" element={<Logowanie />} />
+          <Route
+            path="/pracownik"
+            element={uzytkownik ? <PanelPracownika key={uzytkownik.id} /> : <Navigate to="/logowanie" replace />}
+          />
+          <Route
+            path="/kierownik"
+            element={rola === 'KIEROWNIK' ? <PanelKierownika /> : <Navigate to={uzytkownik ? '/' : '/logowanie'} replace />}
+          />
+          <Route
+            path="/administrator"
+            element={rola === 'ADMINISTRATOR' ? <PanelAdministratora /> : <Navigate to={uzytkownik ? '/' : '/logowanie'} replace />}
+          />
         </Routes>
       </main>
     </>

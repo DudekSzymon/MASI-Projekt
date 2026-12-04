@@ -1,37 +1,38 @@
-// Wspolna funkcja do wywolan REST API backendu.
-// TYMCZASOWO: id wybranego uzytkownika idzie w naglowku X-Uzytkownik-Id.
-// Po dodaniu logowania w tym miejscu trzeba dolaczac token JWT (naglowek Authorization).
+// Wspolna funkcja do wywolan REST API backendu z tokenem JWT (naglowek Authorization).
 
-const KLUCZ_UZYTKOWNIKA = 'uzytkownikId'
+const KLUCZ_TOKENU = 'jwtToken'
 
-export function zapamietajUzytkownika(id: number): void {
+function wczytajToken(): string | null {
   try {
-    localStorage.setItem(KLUCZ_UZYTKOWNIKA, String(id))
-  } catch {
-    // brak dostepu do localStorage (np. tryb prywatny) - wybor dziala do odswiezenia strony
-  }
-}
-
-export function zapamietanyUzytkownik(): number | null {
-  try {
-    const wartosc = localStorage.getItem(KLUCZ_UZYTKOWNIKA)
-    return wartosc ? Number(wartosc) : null
+    return localStorage.getItem(KLUCZ_TOKENU)
   } catch {
     return null
   }
 }
 
-let aktualneId: number | null = zapamietanyUzytkownik()
+let aktualnyToken: string | null = wczytajToken()
 
-export function ustawAktualnegoUzytkownika(id: number): void {
-  aktualneId = id
-  zapamietajUzytkownika(id)
+export function pobierzToken(): string | null {
+  return aktualnyToken
+}
+
+export function ustawToken(token: string | null): void {
+  aktualnyToken = token
+  try {
+    if (token) {
+      localStorage.setItem(KLUCZ_TOKENU, token)
+    } else {
+      localStorage.removeItem(KLUCZ_TOKENU)
+    }
+  } catch {
+    // brak dostepu do localStorage (np. tryb prywatny) - sesja dziala do odswiezenia strony
+  }
 }
 
 export async function api<T>(sciezka: string, opcje: RequestInit = {}): Promise<T> {
   const naglowki: Record<string, string> = { 'Content-Type': 'application/json' }
-  if (aktualneId !== null) {
-    naglowki['X-Uzytkownik-Id'] = String(aktualneId)
+  if (aktualnyToken !== null) {
+    naglowki['Authorization'] = `Bearer ${aktualnyToken}`
   }
   const odpowiedz = await fetch(`/api${sciezka}`, {
     ...opcje,

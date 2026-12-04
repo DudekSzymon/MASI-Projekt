@@ -18,6 +18,10 @@ spring:
 server:
   port: 8080
 
+jwt:
+  sekret: ${JWT_SECRET:masi-czas-pracy-tajny-klucz-jwt-do-zmiany-na-produkcji-2026}
+  waznosc-minut: 480
+
 ---
 # Profil "dev": baza H2 w pamieci, uruchomienie bez Dockera.
 # Uzycie: mvnw spring-boot:run -Dspring-boot.run.profiles=dev

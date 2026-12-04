@@ -38,7 +38,7 @@ def cylinder(cx, y, w, h, label, sub=None):
 
 # ================================================================ KLASY (wg kodu)
 def class_diagram():
-    C0, C1, C2 = 20, 400, 900
+    C0, C1, C2 = 20, 400, 990
     TOP = 30
     uz = Box("Uzytkownik", C1, TOP, [
         "- id: Long", "- imie: String", "- nazwisko: String", "- email: String",
@@ -55,6 +55,8 @@ def class_diagram():
         "- id: Long", "- rozpoczecie: LocalDateTime", "- zakonczenie: LocalDateTime"],
         ["+ czyTrwa(): boolean", "+ zakoncz(czas: LocalDateTime): void",
          "+ rozpocznijPrzerwe(czas: LocalDateTime): Przerwa", "+ zakonczPrzerwe(czas: LocalDateTime): void",
+         "+ zmienCzas(od: LocalDateTime, doCzasu: LocalDateTime): void",
+         "+ nakladaSieNa(od: LocalDateTime, doCzasu: LocalDateTime): boolean",
          "+ czasPracy(): Duration", "+ nadgodziny(normaGodzin: int): Duration"],
         stereo="«entity»")
     przerwa = Box("Przerwa", C2, sesja.y, [
@@ -91,58 +93,67 @@ def class_diagram():
 # ================================================================ WARSTWY
 def layers():
     W, X0, LW = 1000, 20, 960
+    PRAWA = X0 + LW - 20
 
-    def layer(y, h, title, sub, fill):
-        s = rect(X0, y, LW, h, fill=fill, rx=6)
-        s += t(X0 + 14, y + 22, title, 14, anchor="start", weight="bold")
-        s += t(X0 + LW - 14, y + 22, sub, 12, anchor="end", style="italic", fill="#475569")
-        return s
-
-    def chips(y, items, x0=X0 + 20, plan=()):
-        s, x = "", x0
+    def chips(y, items):
+        s, x = "", X0 + 20
         for it in items:
             w = text_width(it, 12) + 22
-            dashed = it in plan
-            s += rect(x, y, w, 28, fill="#fff", rx=4, dashed=dashed, stroke=PLAN if dashed else LINE)
-            s += t(x + w / 2, y + 18, it, 12, fill=PLAN if dashed else INK)
+            if x + w > PRAWA:
+                x, y = X0 + 20, y + 36
+            s += rect(x, y, w, 28, fill="#fff", rx=4)
+            s += t(x + w / 2, y + 18, it, 12)
             x += w + 10
-        return s
+        return s, y + 28
 
-    def group_label(y, text):
-        return t(X0 + 20, y, text, 12, anchor="start", weight="bold", fill="#334155")
+    def layer(y, title, sub, fill, groups):
+        body, gy = "", y + 46
+        for label, items in groups:
+            body += t(X0 + 20, gy, label, 12, anchor="start", weight="bold", fill="#334155")
+            svg, bottom = chips(gy + 8, items)
+            body += svg
+            gy = bottom + 26
+        h = gy - 26 + 14 - y
+        head = rect(X0, y, LW, h, fill=fill, rx=6)
+        head += t(X0 + 14, y + 22, title, 14, anchor="start", weight="bold")
+        head += t(X0 + LW - 14, y + 22, sub, 12, anchor="end", style="italic", fill="#475569")
+        return head + body, y + h
+
+    def strzalka(y, label):
+        return (polyline([(W / 2, y), (W / 2, y + 38)], end="open")
+                + t(W / 2 + 10, y + 24, label, 12, anchor="start", style="italic")), y + 40
 
     b = ""
-    # prezentacja
-    b += layer(20, 112, "Warstwa prezentacji", "frontend: React + TypeScript (przeglądarka)", "#f3f7fc")
-    b += group_label(66, "Widoki (src/pages)")
-    b += chips(74, ["StronaStartowa", "PanelPracownika", "PanelKierownika", "PanelAdministratora"])
-    b += chips(74, ["api.ts (wywołania REST)"], x0=X0 + 720)
-
-    b += polyline([(W / 2, 132), (W / 2, 170)], end="open")
-    b += t(W / 2 + 10, 156, "HTTP / REST (JSON)", 12, anchor="start", style="italic")
-
-    # logika
-    b += layer(172, 262, "Warstwa logiki biznesowej", "backend: Spring Boot (Java 21)", "#f6f9f4")
-    b += group_label(218, "Kontrolery REST (controller)")
-    b += chips(226, ["SesjaPracyController", "StatusController", "ObslugaBledow", "AktualnyUzytkownik"])
-    b += group_label(282, "Serwisy (service)")
-    b += chips(290, ["SesjaPracyService", "BladBiznesowyException", "NieZnalezionoException"])
-    b += group_label(346, "Model dziedziny (model) i obiekty transferu danych (dto)")
-    b += chips(354, ["Uzytkownik", "Dzial", "SesjaPracy", "Przerwa", "WniosekUrlopowy", "SesjaDto",
-                     "StatusPracyDto", "PodsumowanieMiesiacaDto"])
-
-    b += polyline([(W / 2, 434), (W / 2, 472)], end="open")
-    b += t(W / 2 + 10, 458, "wywołania metod repozytoriów", 12, anchor="start", style="italic")
-
-    # dane
-    b += layer(474, 112, "Warstwa dostępu do danych", "Spring Data JPA + Hibernate", "#fbf7f2")
-    b += group_label(520, "Repozytoria (repository)")
-    b += chips(528, ["UzytkownikRepository", "DzialRepository", "SesjaPracyRepository", "WniosekUrlopowyRepository"])
-
-    b += polyline([(W / 2, 586), (W / 2, 624)], end="open")
-    b += t(W / 2 + 10, 610, "JDBC (SQL)", 12, anchor="start", style="italic")
-    b += cylinder(W / 2, 626, 240, 80, "Baza danych", "PostgreSQL 16 (H2 w profilu dev)")
-    return svg_doc(W, 726, b, "Diagram warstw")
+    s, y = layer(20, "Warstwa prezentacji", "frontend: React + TypeScript (przeglądarka)", "#f3f7fc", [
+        ("Widoki (src/pages) i wywołania API",
+         ["StronaStartowa", "PanelPracownika", "PanelKierownika", "PanelAdministratora", "api.ts"])])
+    b += s
+    s, y = strzalka(y, "HTTP / REST (JSON)")
+    b += s
+    s, y = layer(y, "Warstwa logiki biznesowej", "backend: Spring Boot (Java 21)", "#f6f9f4", [
+        ("Kontrolery REST (controller)",
+         ["SesjaPracyController", "KierownikController", "KorektaSesjiController", "UzytkownikController",
+          "DzialController", "StatusController", "ObslugaBledow", "AktualnyUzytkownik"]),
+        ("Serwisy (service)",
+         ["SesjaPracyService", "CzasPracyDzialuService", "KorektaSesjiService", "UzytkownikService",
+          "DzialService", "UprawnieniaService", "wyjątki biznesowe (409, 403, 404)"]),
+        ("Model dziedziny (model)",
+         ["Uzytkownik", "Dzial", "SesjaPracy", "Przerwa", "WniosekUrlopowy", "Rola", "StatusWniosku"]),
+        ("Obiekty transferu danych (dto)",
+         ["SesjaDto", "StatusPracyDto", "PodsumowanieMiesiacaDto", "CzasPracyDzialuDto", "UzytkownikDto",
+          "DzialDto", "obiekty żądań (Request)"]),
+    ])
+    b += s
+    s, y = strzalka(y, "wywołania metod repozytoriów")
+    b += s
+    s, y = layer(y, "Warstwa dostępu do danych", "Spring Data JPA + Hibernate", "#fbf7f2", [
+        ("Repozytoria (repository)",
+         ["UzytkownikRepository", "DzialRepository", "SesjaPracyRepository", "WniosekUrlopowyRepository"])])
+    b += s
+    s, y = strzalka(y, "JDBC (SQL)")
+    b += s
+    b += cylinder(W / 2, y + 2, 240, 80, "Baza danych", "PostgreSQL 16 (H2 w profilu dev)")
+    return svg_doc(W, int(y + 100), b, "Diagram warstw")
 
 
 # ================================================================ KOMPONENTY
@@ -150,7 +161,6 @@ def component(x, y, w, h, name, inner=(), plan=False):
     stroke = PLAN if plan else LINE
     col = PLAN if plan else INK
     s = rect(x, y, w, h, fill="#fff" if plan else "#f3f7fc", stroke=stroke, rx=4, dashed=plan, sw=1.4)
-    # ikona komponentu UML
     ix, iy = x + w - 26, y + 8
     s += rect(ix, iy, 16, 20, fill="#fff", stroke=stroke, sw=1)
     s += rect(ix - 4, iy + 4, 8, 4, fill="#fff", stroke=stroke, sw=1)
@@ -162,58 +172,59 @@ def component(x, y, w, h, name, inner=(), plan=False):
     return s
 
 
-def lollipop(x, y, label, dir_="up", anchor="start"):
-    """Interfejs dostarczany: kolko na koncu krotkiej linii."""
-    if dir_ == "up":
-        s = f'<line x1="{x}" y1="{y}" x2="{x}" y2="{y - 22}" stroke="{LINE}" stroke-width="1.3"/>'
-        s += f'<circle cx="{x}" cy="{y - 29}" r="7" fill="#fff" stroke="{LINE}" stroke-width="1.3"/>'
-        s += t(x + 12, y - 26, label, 11, anchor=anchor, style="italic")
-        return s, (x, y - 36)
-    s = f'<line x1="{x}" y1="{y}" x2="{x + 22}" y2="{y}" stroke="{LINE}" stroke-width="1.3"/>'
-    s += f'<circle cx="{x + 29}" cy="{y}" r="7" fill="#fff" stroke="{LINE}" stroke-width="1.3"/>'
-    s += t(x + 30, y - 12, label, 11, anchor="middle", style="italic")
-    return s, (x + 36, y)
+def lollipop(x, y, label):
+    """Interfejs dostarczany: kolko na koncu krotkiej linii nad komponentem."""
+    s = f'<line x1="{x}" y1="{y}" x2="{x}" y2="{y - 22}" stroke="{LINE}" stroke-width="1.3"/>'
+    s += f'<circle cx="{x}" cy="{y - 29}" r="7" fill="#fff" stroke="{LINE}" stroke-width="1.3"/>'
+    s += t(x + 12, y - 26, label, 11, anchor="start", style="italic")
+    return s, y - 36
+
+
+def szary(svg):
+    return svg.replace(f'stroke="{LINE}"', f'stroke="{PLAN}"')
 
 
 def components():
-    W, H = 1180, 640
+    W, H = 1240, 690
     b = ""
-    # frontend
     b += component(380, 20, 420, 92, "Frontend (React)",
                    ["StronaStartowa, PanelPracownika,", "PanelKierownika, PanelAdministratora, api.ts"])
-    # backend
-    b += rect(20, 170, 1140, 330, fill="#fbfcfe", rx=6, sw=1.5)
+    b += rect(20, 170, 1200, 362, fill="#fbfcfe", rx=6, sw=1.5)
     b += t(36, 192, "Backend (Spring Boot)", 14, anchor="start", weight="bold")
-    b += component(50, 250, 300, 104, "Czas pracy",
-                   ["SesjaPracyController", "SesjaPracyService", "AktualnyUzytkownik"])
-    b += component(440, 250, 300, 88, "Status systemu", ["StatusController"])
-    b += component(830, 210, 300, 88, "Logowanie (JWT)", ["planowany, KM3"], plan=True)
-    b += component(830, 310, 300, 80, "Konta i działy", ["planowany"], plan=True)
-    b += component(830, 400, 300, 80, "Wnioski urlopowe", ["planowany"], plan=True)
-    b += component(50, 400, 690, 84, "Model i repozytoria",
+    b += component(50, 250, 340, 120, "Czas pracy",
+                   ["SesjaPracyController, KierownikController,", "KorektaSesjiController",
+                    "SesjaPracyService, CzasPracyDzialuService,", "KorektaSesjiService"])
+    b += component(430, 250, 300, 104, "Konta i działy",
+                   ["UzytkownikController, DzialController", "UzytkownikService, DzialService"])
+    b += component(770, 250, 190, 88, "Status systemu", ["StatusController"])
+    b += component(1000, 210, 200, 80, "Logowanie (JWT)", ["planowany"], plan=True)
+    b += component(1000, 320, 200, 80, "Wnioski urlopowe", ["planowany, KM3"], plan=True)
+    b += component(50, 422, 250, 80, "Uprawnienia", ["UprawnieniaService"])
+    b += component(330, 422, 630, 84, "Model i repozytoria",
                    ["encje: Uzytkownik, Dzial, SesjaPracy, Przerwa, WniosekUrlopowy",
                     "repozytoria Spring Data JPA"])
-    # interfejsy dostarczane przez komponenty backendu
-    s1, p1 = lollipop(200, 250, "REST /api/sesje")
-    s2, p2 = lollipop(590, 250, "REST /api/status")
-    b += s1 + s2
-    # frontend korzysta z interfejsow (zaleznosc)
-    b += polyline([(470, 112), (470, 150), (200, 150), (200, p1[1] - 2)], dashed=True, end="open")
-    b += polyline([(640, 112), (640, 150), (590, 150), (590, p2[1] - 2)], dashed=True, end="open")
+    # interfejsy dostarczane
+    s1, y1 = lollipop(220, 250, "REST /api/sesje, /api/kierownik, /api/admin")
+    s2, y2 = lollipop(580, 250, "REST /api/uzytkownicy, /api/dzialy")
+    s3, y3 = lollipop(865, 250, "REST /api/status")
+    b += s1 + s2 + s3
+    # frontend korzysta z interfejsow
+    b += polyline([(450, 112), (450, 150), (220, 150), (220, y1 - 2)], dashed=True, end="open")
+    b += polyline([(580, 112), (580, y2 - 2)], dashed=True, end="open")
+    b += polyline([(760, 112), (760, 150), (865, 150), (865, y3 - 2)], dashed=True, end="open")
     b += t(335, 145, "«use»", 11, style="italic")
-    # frontend skorzysta tez z logowania (planowane)
-    b += polyline([(760, 112), (760, 150), (980, 150), (980, 208)], dashed=True, end="open").replace(
-        f'stroke="{LINE}"', f'stroke="{PLAN}"')
+    b += szary(polyline([(800, 66), (1100, 66), (1100, 208)], dashed=True, end="open"))
     # zaleznosci wewnatrz backendu
-    b += polyline([(200, 354), (200, 398)], dashed=True, end="open")
-    b += t(208, 381, "«use»", 11, anchor="start", style="italic")
+    b += polyline([(120, 370), (120, 420)], dashed=True, end="open")
+    b += t(128, 400, "«use»", 11, anchor="start", style="italic")
+    b += polyline([(360, 370), (360, 420)], dashed=True, end="open")
+    b += polyline([(580, 354), (580, 420)], dashed=True, end="open")
     # baza danych
-    b += polyline([(395, 484), (395, 548)], dashed=True, end="open")
-    b += t(405, 520, "JDBC", 11, anchor="start", style="italic")
-    b += cylinder(395, 550, 220, 76, "Baza danych", "PostgreSQL 16")
-    # legenda
-    b += rect(900, 560, 18, 14, fill="#fff", stroke=PLAN, dashed=True, sw=1.2)
-    b += t(926, 572, "komponent planowany (KM3)", 12, anchor="start", fill="#475569")
+    b += polyline([(645, 506), (645, 578)], dashed=True, end="open")
+    b += t(655, 548, "JDBC", 11, anchor="start", style="italic")
+    b += cylinder(645, 580, 220, 76, "Baza danych", "PostgreSQL 16")
+    b += rect(1000, 600, 18, 14, fill="#fff", stroke=PLAN, dashed=True, sw=1.2)
+    b += t(1026, 612, "komponent planowany", 12, anchor="start", fill="#475569")
     return svg_doc(W, H, b, "Diagram komponentów")
 
 

@@ -143,12 +143,13 @@
 
 <div class="rys">
   <h1>8.&nbsp;&nbsp;Diagram klas</h1>
-  <img src="diagrams/class.svg" alt="Diagram klas">
+  <img src="diagrams/class.svg" alt="Diagram klas" style="max-height:100mm">
   <div class="podpis">Rysunek 2. Diagram klas zgodny z implementacją</div>
 <p>Diagram klas przedstawia encje zapisywane w bazie danych. Każda z nich odpowiada jednej klasie w pakiecie <code>pl.psk.czaspracy.model</code> i jednej tabeli w bazie. Względem wstępnego diagramu z kamienia milowego 1 wprowadzono następujące zmiany:</p>
 <ul>
   <li>metody, które zapisują godzinę (<i>zakoncz</i>, <i>rozpocznijPrzerwe</i>, <i>zakonczPrzerwe</i>), przyjmują czas jako parametr. Czas podaje serwis z zegara serwera, dzięki czemu logikę można łatwo testować,</li>
   <li>w klasach <i>SesjaPracy</i> i <i>Przerwa</i> doszła metoda <i>czyTrwa()</i>, a w <i>SesjaPracy</i> metody do rozpoczynania i kończenia przerwy,</li>
+  <li>w klasie <i>SesjaPracy</i> doszły metody <i>zmienCzas</i> i <i>nakladaSieNa</i>, z których korzysta administrator przy poprawianiu wpisów,</li>
   <li>metody <i>zatwierdz</i> i <i>odrzuc</i> przyjmują kierownika, który rozpatruje wniosek,</li>
   <li>użytkownik może jeszcze nie mieć działu, a dział może jeszcze nie mieć kierownika, dlatego te powiązania mają krotność 0..1.</li>
 </ul>
@@ -167,7 +168,7 @@
   <h1>10.&nbsp;&nbsp;Diagram komponentów</h1>
   <img src="diagrams/components.svg" alt="Diagram komponentów">
   <div class="podpis">Rysunek 4. Diagram komponentów</div>
-<p>Frontend korzysta z interfejsów REST udostępnianych przez komponenty backendu. Komponent <i>Czas pracy</i> udostępnia adres <code>/api/sesje</code> i korzysta z komponentu <i>Model i repozytoria</i>, który łączy się z bazą danych. Komponent <i>Status systemu</i> pozwala sprawdzić, czy serwer działa. Komponenty narysowane linią przerywaną (logowanie, konta i działy, wnioski urlopowe) są w trakcie realizacji i zostaną dodane do kodu w kolejnym etapie.</p>
+<p>Frontend korzysta z interfejsów REST udostępnianych przez komponenty backendu. Komponent <i>Czas pracy</i> obsługuje rejestrację czasu pracy, podgląd działu przez kierownika i poprawianie wpisów przez administratora. Przed każdą operacją kierownika i administratora sprawdza rolę użytkownika w komponencie <i>Uprawnienia</i>. Komponent <i>Konta i działy</i> pozwala zakładać konta, nadawać role i tworzyć działy. Oba korzystają z komponentu <i>Model i repozytoria</i>, który łączy się z bazą danych. Komponenty narysowane linią przerywaną (logowanie i wnioski urlopowe) zostaną dodane do kodu w kolejnym etapie.</p>
 </div>
 
 
@@ -191,14 +192,17 @@
 <p>Diagram aktywności przedstawia cały dzień pracy. Podzielono go na dwa tory: pracownika i systemu. Po kliknięciu „Rozpocznij pracę” system sprawdza, czy pracownik nie ma już trwającej sesji, i zapisuje rozpoczęcie. Następnie pracownik pracuje i może dowolną liczbę razy zrobić przerwę. Po kliknięciu „Zakończ pracę” system kończy ewentualną trwającą przerwę, zapisuje zakończenie i liczy czas pracy oraz nadgodziny.</p>
 
 <h1>13.&nbsp;&nbsp;Stan implementacji</h1>
-<p>Na tym etapie działa szkielet aplikacji oraz rejestracja czasu pracy po stronie serwera. Zrobiono:</p>
+<p>Na tym etapie działa serwer z większością funkcji MVP. Zrobiono:</p>
 <ul>
   <li>projekt serwera w Spring Boot i projekt strony w React, połączone przez REST API,</li>
   <li>encje i repozytoria zgodne z diagramem klas,</li>
-  <li>rozpoczynanie i kończenie pracy oraz przerw, z blokadą drugiej rozpoczętej pracy,</li>
-  <li>podgląd czasu pracy z podziałem na dni i liczenie nadgodzin ponad dzienną normę,</li>
-  <li>czytelne komunikaty błędów zwracane do przeglądarki,</li>
-  <li>14 testów automatycznych (wszystkie przechodzą), które sprawdzają liczenie czasu pracy, przerw i nadgodzin oraz reguły rejestracji.</li>
+  <li>rozpoczynanie i kończenie pracy oraz przerw, z blokadą drugiej rozpoczętej pracy (UC02 do UC04),</li>
+  <li>podgląd czasu pracy z podziałem na dni i liczenie nadgodzin ponad dzienną normę (UC05),</li>
+  <li>podgląd czasu pracy działu przez kierownika, który widzi tylko swój dział (UC07),</li>
+  <li>zakładanie, edycję i blokowanie kont, nadawanie ról oraz tworzenie działów (UC10, UC11),</li>
+  <li>poprawianie błędnych i dodawanie brakujących wpisów przez administratora, bez wpisów z przyszłości i nachodzących na siebie (UC12),</li>
+  <li>sprawdzanie roli użytkownika po stronie serwera i czytelne komunikaty błędów,</li>
+  <li>33 testy automatyczne (wszystkie przechodzą), które sprawdzają liczenie czasu pracy i nadgodzin, reguły rejestracji, uprawnienia oraz zarządzanie kontami i działami.</li>
 </ul>
 <p>Udostępnione adresy REST API:</p>
 <table class="t">
@@ -209,10 +213,17 @@
   <tr><td><code>POST /api/sesje/stop</code></td><td>zakończenie pracy (UC04)</td></tr>
   <tr><td><code>GET /api/sesje/status</code></td><td>bieżący stan pracownika: poza pracą, w pracy albo na przerwie</td></tr>
   <tr><td><code>GET /api/sesje/moje</code></td><td>czas pracy i nadgodziny z wybranego miesiąca (UC05)</td></tr>
+  <tr><td><code>GET /api/kierownik/czas-pracy</code></td><td>stan i godziny pracowników działu kierownika (UC07)</td></tr>
+  <tr><td><code>GET /api/kierownik/pracownicy/{id}/czas-pracy</code></td><td>czas pracy pracownika z działu z podziałem na dni (UC07)</td></tr>
+  <tr><td><code>GET, POST, PUT /api/uzytkownicy</code></td><td>lista, dodawanie i edycja kont, blokowanie i odblokowanie (UC10)</td></tr>
+  <tr><td><code>GET, POST, PUT /api/dzialy</code></td><td>lista, dodawanie i edycja działów, przypisanie pracownika (UC11)</td></tr>
+  <tr><td><code>GET /api/admin/uzytkownicy/{id}/sesje</code></td><td>wpisy pracownika z miesiąca do poprawy (UC12)</td></tr>
+  <tr><td><code>POST /api/admin/sesje</code></td><td>dodanie brakującego wpisu (UC12)</td></tr>
+  <tr><td><code>PUT /api/admin/sesje/{id}</code></td><td>poprawienie godzin wpisu (UC12)</td></tr>
   <tr><td><code>GET /api/status</code></td><td>sprawdzenie, czy serwer działa</td></tr>
 </table>
 <div class="podpis">Tabela 1. Adresy REST API</div>
-<p>W trakcie realizacji są: logowanie przez Spring Security i tokeny JWT, panele pracownika, kierownika i administratora w React oraz zarządzanie kontami i działami. Do czasu dodania logowania serwer rozpoznaje użytkownika po nagłówku <code>X-Uzytkownik-Id</code>. Odpowiada za to jedna klasa <i>AktualnyUzytkownik</i>, więc po dodaniu logowania wystarczy zmienić tylko ją. Wnioski urlopowe i raport CSV zostaną wykonane w kamieniu milowym 3.</p>
+<p>W trakcie realizacji są logowanie przez Spring Security i tokeny JWT oraz panele pracownika, kierownika i administratora w React. Do czasu dodania logowania serwer rozpoznaje użytkownika po nagłówku <code>X-Uzytkownik-Id</code>. Odpowiada za to jedna klasa <i>AktualnyUzytkownik</i>, więc po dodaniu logowania wystarczy zmienić tylko ją. Wnioski urlopowe i raport CSV zostaną wykonane w kamieniu milowym 3.</p>
 <p>Instrukcja uruchomienia znajduje się w pliku <code>README.md</code> w repozytorium. Serwer można uruchomić bez Dockera poleceniem <code>mvnw spring-boot:run -Dspring-boot.run.profiles=dev</code>, a stronę poleceniem <code>npm run dev</code>.</p>
 
 <h1>14.&nbsp;&nbsp;Repozytorium projektu</h1>

@@ -11,5 +11,7 @@ public interface UzytkownikRepository extends JpaRepository<Uzytkownik, Long> {
 
     Optional<Uzytkownik> findByEmail(String email);
 
+    Optional<Uzytkownik> findByEmailIgnoreCase(String email);
+
     List<Uzytkownik> findByDzial(Dzial dzial);
 }

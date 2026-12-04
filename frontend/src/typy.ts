@@ -21,6 +21,11 @@ export interface UzytkownikDto {
   dzialNazwa: string | null
 }
 
+export interface LogowanieResponse {
+  token: string
+  uzytkownik: UzytkownikDto
+}
+
 export interface PrzerwaDto {
   rozpoczecie: string
   zakonczenie: string | null

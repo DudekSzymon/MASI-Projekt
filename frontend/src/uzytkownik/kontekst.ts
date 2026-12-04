@@ -2,11 +2,9 @@ import { createContext, useContext } from 'react'
 import type { UzytkownikDto } from '../typy'
 
 export interface KontekstUzytkownika {
-  /** Aktualnie wybrany (tymczasowo zamiast logowania) uzytkownik. */
   uzytkownik: UzytkownikDto | null
-  uzytkownicy: UzytkownikDto[]
-  wybierz: (id: number) => void
-  blad: string | null
+  zaloguj: (email: string, haslo: string) => Promise<UzytkownikDto>
+  wyloguj: () => void
 }
 
 export const UzytkownikContext = createContext<KontekstUzytkownika | null>(null)

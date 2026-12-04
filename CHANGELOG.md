@@ -4,7 +4,17 @@ Historia zmian projektu „System rejestracji czasu pracy”. Najnowsze zmiany n
 
 ## [W trakcie] – KM2
 
-### Konta i działy (Bartłomiej Łukasiewicz, gałąź `feature/konta-i-dzialy`, 2026-12-03)
+### Podgląd działu i korekty wpisów (Szymon Dudek, 2026-12-04)
+- UC07: `GET /api/kierownik/czas-pracy` (stan i sumy z miesiąca dla pracowników działu) oraz szczegóły pracownika. Kierownik widzi tylko swój dział.
+- UC12: `/api/admin/sesje` – administrator dodaje brakujące i poprawia błędne wpisy. Blokada wpisów z przyszłości i nachodzących na siebie.
+- `UprawnieniaService`: sprawdzanie roli po stronie serwera, odpowiedź 403.
+- Testy: 33 (wszystkie przechodzą).
+- Dokumentacja KM2: zaktualizowane diagramy klas, warstw i komponentów, stan implementacji i tabela API.
+
+### Scalenie do `main` (2026-12-04)
+- PR #1 (szkielet, rejestracja czasu pracy, KM2) i PR #2 (konta i działy) scalone do `main`.
+
+### Konta i działy (Bartłomiej Łukasiewicz, PR #2, 2026-12-03)
 - REST API kont użytkowników (`UzytkownikController`, `UzytkownikService`) i działów (`DzialController`, `DzialService`).
 - Obiekty DTO żądań i odpowiedzi, testy serwisów.
 

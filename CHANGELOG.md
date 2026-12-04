@@ -4,6 +4,12 @@ Historia zmian projektu „System rejestracji czasu pracy”. Najnowsze zmiany n
 
 ## [W trakcie] – KM2
 
+### Panel pracownika w React (Szymon Dudek, 2026-12-04)
+- `PanelPracownika`: przyciski „Rozpocznij pracę”, „Przerwa”, „Wróć z przerwy”, „Zakończ pracę”, bieżący stan z licznikiem, podsumowanie miesiąca i tabela dni z nadgodzinami, przełączanie miesięcy. Układ dla telefonu.
+- Tymczasowy wybór użytkownika „Zalogowany jako” w nagłówku (`UzytkownikProvider`), do czasu logowania JWT. Menu zależne od roli.
+- `api.ts` z obsługą komunikatów błędów `{"blad"}`, typy odpowiedzi (`typy.ts`), formatowanie czasu (`format.ts`).
+- `docs/ZADANIA.md`: zadania dla Bartłomieja (logowanie JWT) i Bartosza (panele kierownika i administratora).
+
 ### Podgląd działu i korekty wpisów (Szymon Dudek, 2026-12-04)
 - UC07: `GET /api/kierownik/czas-pracy` (stan i sumy z miesiąca dla pracowników działu) oraz szczegóły pracownika. Kierownik widzi tylko swój dział.
 - UC12: `/api/admin/sesje` – administrator dodaje brakujące i poprawia błędne wpisy. Blokada wpisów z przyszłości i nachodzących na siebie.

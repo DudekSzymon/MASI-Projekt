@@ -6,11 +6,18 @@ Projekt zaliczeniowy z przedmiotu **Modelowanie i analiza systemów informatyczn
 
 | Osoba | GitHub | Zakres |
 |---|---|---|
-| Szymon Dudek | DudekSzymon (właściciel repo) | backend: sesje pracy, przerwy, nadgodziny, raporty, dokumentacja |
-| Bartosz Fijołek | | frontend: panele pracownika, kierownika, administratora |
-| Bartłomiej Łukasiewicz | | logowanie (Spring Security + JWT), konta, działy, wnioski urlopowe |
+| Szymon Dudek | DudekSzymon (właściciel repo) | backend: sesje pracy, przerwy, nadgodziny, podgląd działu, korekty wpisów, raporty, dokumentacja |
+| Bartosz Fijołek | bartoszfijolek | frontend: panele pracownika, kierownika, administratora |
+| Bartłomiej Łukasiewicz | BartekELL1994 | logowanie (Spring Security + JWT), konta, działy, wnioski urlopowe |
 
-Prowadzący ocenia wkład po historii Gita, więc każdy commituje swoją część ze swojego konta.
+Prowadzący ocenia wkład po historii Gita, więc każdy commituje swoją część ze swojego konta. W repo jest też konto `bdb157` z prawem zapisu – nieznane, użytkownik miał sprawdzić, kto to.
+
+## Stan (aktualizuj po każdym etapie)
+
+- Na `main`: szkielet, UC02–UC05 (sesje pracy), UC07 (podgląd działu), UC10–UC11 (konta i działy, Bartłomiej), UC12 (korekty), dokumentacja KM2. 33 testy.
+- Brakuje do MVP: logowanie JWT (Bartłomiej), panele React (Bartosz). Endpointy `/api/uzytkownicy` i `/api/dzialy` nie sprawdzają jeszcze roli – dodać `UprawnieniaService.wymagajRoli(..., ADMINISTRATOR)` razem z logowaniem.
+- KM3: wnioski urlopowe (UC06, UC08), raport CSV (UC09), Docker Compose całości, metryki, graf zależności.
+- Data oddania KM2 w `docs/km2/dokumentacja_km2.html` – żółte pole do uzupełnienia, gdy będzie znany termin.
 
 ## Kamienie milowe
 

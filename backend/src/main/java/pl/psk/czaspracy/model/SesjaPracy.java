@@ -72,6 +72,34 @@ public class SesjaPracy {
         trwajaca.zakoncz(czas);
     }
 
+    /**
+     * Korekta godzin przez administratora (UC12). Zakonczenie musi byc po rozpoczeciu,
+     * a wszystkie przerwy musza miescic sie w nowym przedziale.
+     */
+    public void zmienCzas(LocalDateTime noweRozpoczecie, LocalDateTime noweZakonczenie) {
+        if (noweRozpoczecie == null || noweZakonczenie == null) {
+            throw new IllegalArgumentException("Podaj godzinę rozpoczęcia i zakończenia pracy.");
+        }
+        if (!noweZakonczenie.isAfter(noweRozpoczecie)) {
+            throw new IllegalArgumentException("Zakończenie pracy musi być po jej rozpoczęciu.");
+        }
+        boolean przerwaPozaPraca = przerwy.stream().anyMatch(p ->
+                p.getRozpoczecie().isBefore(noweRozpoczecie)
+                        || (p.getZakonczenie() != null && p.getZakonczenie().isAfter(noweZakonczenie)));
+        if (przerwaPozaPraca) {
+            throw new IllegalArgumentException("Przerwa nie może wychodzić poza czas pracy.");
+        }
+        przerwy.stream().filter(Przerwa::czyTrwa).forEach(p -> p.zakoncz(noweZakonczenie));
+        this.rozpoczecie = noweRozpoczecie;
+        this.zakonczenie = noweZakonczenie;
+    }
+
+    /** Czy ta sesja naklada sie w czasie na podany przedzial. */
+    public boolean nakladaSieNa(LocalDateTime od, LocalDateTime doCzasu) {
+        LocalDateTime koniec = zakonczenie != null ? zakonczenie : LocalDateTime.MAX;
+        return rozpoczecie.isBefore(doCzasu) && koniec.isAfter(od);
+    }
+
     /** Czas sesji po odjeciu przerw. Dla trwajacej sesji liczony do teraz. */
     public Duration czasPracy() {
         LocalDateTime koniec = zakonczenie != null ? zakonczenie : LocalDateTime.now();

@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react'
-import { api, type StatusSerwera } from '../api'
+import { Link } from 'react-router-dom'
+import { api } from '../api'
+import type { StatusSerwera } from '../typy'
+import { useAktualnyUzytkownik } from '../uzytkownik/kontekst'
 
-/** Sprawdza polaczenie z backendem przez GET /api/status. */
+/** Strona startowa: stan polaczenia z backendem i skrot do panelu wybranego uzytkownika. */
 export default function StronaStartowa() {
+  const { uzytkownik } = useAktualnyUzytkownik()
   const [status, setStatus] = useState<StatusSerwera | null>(null)
   const [blad, setBlad] = useState<string | null>(null)
 
   useEffect(() => {
     api<StatusSerwera>('/status').then(setStatus).catch((e: Error) => setBlad(e.message))
   }, [])
+
+  const panel = uzytkownik?.rola === 'ADMINISTRATOR' ? '/administrator' : '/pracownik'
 
   return (
     <section>
@@ -20,6 +26,11 @@ export default function StronaStartowa() {
       )}
       {blad && <p className="blad">Brak połączenia z backendem. {blad}</p>}
       {!status && !blad && <p>Sprawdzanie połączenia z backendem...</p>}
+      {uzytkownik && (
+        <p>
+          Witaj, {uzytkownik.imie}. <Link to={panel}>Przejdź do swojego panelu</Link>
+        </p>
+      )}
     </section>
   )
 }

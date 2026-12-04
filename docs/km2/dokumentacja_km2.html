@@ -202,6 +202,7 @@
   <li>zakładanie, edycję i blokowanie kont, nadawanie ról oraz tworzenie działów (UC10, UC11),</li>
   <li>poprawianie błędnych i dodawanie brakujących wpisów przez administratora, bez wpisów z przyszłości i nachodzących na siebie (UC12),</li>
   <li>sprawdzanie roli użytkownika po stronie serwera i czytelne komunikaty błędów,</li>
+  <li>panel pracownika w przeglądarce: duże przyciski „Rozpocznij pracę”, „Przerwa” i „Zakończ pracę”, bieżący stan z licznikiem czasu oraz tabela czasu pracy i nadgodzin z wybranego miesiąca. Panel działa także na telefonie,</li>
   <li>33 testy automatyczne (wszystkie przechodzą), które sprawdzają liczenie czasu pracy i nadgodzin, reguły rejestracji, uprawnienia oraz zarządzanie kontami i działami.</li>
 </ul>
 <p>Udostępnione adresy REST API:</p>
@@ -223,7 +224,7 @@
   <tr><td><code>GET /api/status</code></td><td>sprawdzenie, czy serwer działa</td></tr>
 </table>
 <div class="podpis">Tabela 1. Adresy REST API</div>
-<p>W trakcie realizacji są logowanie przez Spring Security i tokeny JWT oraz panele pracownika, kierownika i administratora w React. Do czasu dodania logowania serwer rozpoznaje użytkownika po nagłówku <code>X-Uzytkownik-Id</code>. Odpowiada za to jedna klasa <i>AktualnyUzytkownik</i>, więc po dodaniu logowania wystarczy zmienić tylko ją. Wnioski urlopowe i raport CSV zostaną wykonane w kamieniu milowym 3.</p>
+<p>W trakcie realizacji są logowanie przez Spring Security i tokeny JWT oraz panele kierownika i administratora w React. Do czasu dodania logowania użytkownika wybiera się z listy „Zalogowany jako” w nagłówku strony, a serwer rozpoznaje go po nagłówku <code>X-Uzytkownik-Id</code>. Odpowiada za to jedna klasa <i>AktualnyUzytkownik</i>, więc po dodaniu logowania wystarczy zmienić tylko ją. Wnioski urlopowe i raport CSV zostaną wykonane w kamieniu milowym 3.</p>
 <p>Instrukcja uruchomienia znajduje się w pliku <code>README.md</code> w repozytorium. Serwer można uruchomić bez Dockera poleceniem <code>mvnw spring-boot:run -Dspring-boot.run.profiles=dev</code>, a stronę poleceniem <code>npm run dev</code>.</p>
 
 <h1>14.&nbsp;&nbsp;Repozytorium projektu</h1>

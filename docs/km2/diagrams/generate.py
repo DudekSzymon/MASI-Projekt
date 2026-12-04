@@ -126,7 +126,8 @@ def layers():
     b = ""
     s, y = layer(20, "Warstwa prezentacji", "frontend: React + TypeScript (przeglądarka)", "#f3f7fc", [
         ("Widoki (src/pages) i wywołania API",
-         ["StronaStartowa", "PanelPracownika", "PanelKierownika", "PanelAdministratora", "api.ts"])])
+         ["StronaStartowa", "PanelPracownika", "PanelKierownika", "PanelAdministratora",
+          "UzytkownikProvider", "api.ts", "typy.ts", "format.ts"])])
     b += s
     s, y = strzalka(y, "HTTP / REST (JSON)")
     b += s

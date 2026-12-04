@@ -27,3 +27,10 @@ Thumbs.db
 
 # --- Materialy prowadzacego (nie wersjonujemy) ---
 Masi_Projekt_Harmonogram_Zasady_Zaliczenia.pdf
+
+# --- Lokalne kopie w katalogu glownym (PDF-y do oddania leza w docs/) ---
+/*.pdf
+/diagrams/
+
+# --- Python ---
+__pycache__/

@@ -4,6 +4,14 @@ Historia zmian projektu „System rejestracji czasu pracy”. Najnowsze zmiany n
 
 ## [W trakcie] – KM2
 
+### Logowanie i uprawnienia (Bartłomiej Łukasiewicz, 2026-12-04)
+- Spring Security i tokeny JWT (`JwtService`, `JwtFilter`, `SecurityConfig`), szyfrowanie haseł przez `PasswordEncoder` (BCrypt).
+- Endpoint `POST /api/auth/login` (`AuthController`, `AuthService`) z blokadą logowania dla zablokowanych kont.
+- `AktualnyUzytkownik` pobiera id użytkownika z `SecurityContext` zamiast tymczasowego nagłówka `X-Uzytkownik-Id`.
+- Sprawdzanie roli `ADMINISTRATOR` w `UzytkownikService` i `DzialService`.
+- Frontend: strona logowania (`Logowanie.tsx`), wysyłanie tokenu `Authorization: Bearer` w `api.ts`, obsługa logowania w `UzytkownikProvider` i przycisk „Wyloguj”.
+- Testy: 45 (wszystkie przechodzą – dodane testy logowania, uprawnień i zabezpieczeń HTTP 401/403).
+
 ### Panel pracownika w React (Szymon Dudek, 2026-12-04)
 - `PanelPracownika`: przyciski „Rozpocznij pracę”, „Przerwa”, „Wróć z przerwy”, „Zakończ pracę”, bieżący stan z licznikiem, podsumowanie miesiąca i tabela dni z nadgodzinami, przełączanie miesięcy. Układ dla telefonu.
 - Tymczasowy wybór użytkownika „Zalogowany jako” w nagłówku (`UzytkownikProvider`), do czasu logowania JWT. Menu zależne od roli.

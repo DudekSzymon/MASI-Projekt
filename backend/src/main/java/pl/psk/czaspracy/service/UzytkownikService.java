@@ -1,6 +1,7 @@
 package pl.psk.czaspracy.service;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.psk.czaspracy.dto.EdytujUzytkownikaRequest;
@@ -22,10 +23,15 @@ public class UzytkownikService {
 
     private final UzytkownikRepository uzytkownicy;
     private final DzialRepository dzialy;
+    private final UprawnieniaService uprawnienia;
+    private final PasswordEncoder passwordEncoder;
 
-    public UzytkownikService(UzytkownikRepository uzytkownicy, DzialRepository dzialy) {
+    public UzytkownikService(UzytkownikRepository uzytkownicy, DzialRepository dzialy,
+                             UprawnieniaService uprawnienia, PasswordEncoder passwordEncoder) {
         this.uzytkownicy = uzytkownicy;
         this.dzialy = dzialy;
+        this.uprawnienia = uprawnienia;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional(readOnly = true)
@@ -40,7 +46,8 @@ public class UzytkownikService {
         return UzytkownikDto.z(znajdzUzytkownika(id));
     }
 
-    public UzytkownikDto utworzUzytkownika(UtworzUzytkownikaRequest dane) {
+    public UzytkownikDto utworzUzytkownika(Long adminId, UtworzUzytkownikaRequest dane) {
+        uprawnienia.wymagajRoli(adminId, Rola.ADMINISTRATOR);
         if (dane == null) {
             throw new BladBiznesowyException("Brak danych użytkownika.");
         }
@@ -54,8 +61,7 @@ public class UzytkownikService {
         }
 
         Rola rola = dane.rola() != null ? dane.rola() : Rola.PRACOWNIK;
-        // Prefiks {noop} tymczasowy - zostanie zastapiony skrotem BCrypt po dodaniu Spring Security.
-        Uzytkownik uzytkownik = new Uzytkownik(imie, nazwisko, email, "{noop}" + haslo, rola);
+        Uzytkownik uzytkownik = new Uzytkownik(imie, nazwisko, email, passwordEncoder.encode(haslo), rola);
 
         if (dane.normaDzienna() != null) {
             uzytkownik.setNormaDzienna(sprawdzNorme(dane.normaDzienna()));
@@ -67,7 +73,8 @@ public class UzytkownikService {
         return UzytkownikDto.z(uzytkownicy.save(uzytkownik));
     }
 
-    public UzytkownikDto edytujUzytkownika(Long id, EdytujUzytkownikaRequest dane) {
+    public UzytkownikDto edytujUzytkownika(Long adminId, Long id, EdytujUzytkownikaRequest dane) {
+        uprawnienia.wymagajRoli(adminId, Rola.ADMINISTRATOR);
         if (dane == null) {
             throw new BladBiznesowyException("Brak danych użytkownika.");
         }
@@ -97,13 +104,15 @@ public class UzytkownikService {
         return UzytkownikDto.z(uzytkownik);
     }
 
-    public UzytkownikDto zablokujKonto(Long id) {
+    public UzytkownikDto zablokujKonto(Long adminId, Long id) {
+        uprawnienia.wymagajRoli(adminId, Rola.ADMINISTRATOR);
         Uzytkownik uzytkownik = znajdzUzytkownika(id);
         uzytkownik.dezaktywuj();
         return UzytkownikDto.z(uzytkownik);
     }
 
-    public UzytkownikDto odblokujKonto(Long id) {
+    public UzytkownikDto odblokujKonto(Long adminId, Long id) {
+        uprawnienia.wymagajRoli(adminId, Rola.ADMINISTRATOR);
         Uzytkownik uzytkownik = znajdzUzytkownika(id);
         uzytkownik.setAktywny(true);
         return UzytkownikDto.z(uzytkownik);

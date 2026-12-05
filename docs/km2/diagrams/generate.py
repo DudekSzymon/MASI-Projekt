@@ -126,18 +126,20 @@ def layers():
     b = ""
     s, y = layer(20, "Warstwa prezentacji", "frontend: React + TypeScript (przeglądarka)", "#f3f7fc", [
         ("Widoki (src/pages) i wywołania API",
-         ["StronaStartowa", "PanelPracownika", "PanelKierownika", "PanelAdministratora",
+         ["Logowanie", "StronaStartowa", "PanelPracownika", "PanelKierownika", "PanelAdministratora",
           "UzytkownikProvider", "api.ts", "typy.ts", "format.ts"])])
     b += s
     s, y = strzalka(y, "HTTP / REST (JSON)")
     b += s
     s, y = layer(y, "Warstwa logiki biznesowej", "backend: Spring Boot (Java 21)", "#f6f9f4", [
+        ("Bezpieczeństwo (security)",
+         ["SecurityConfig", "JwtFilter", "JwtService"]),
         ("Kontrolery REST (controller)",
-         ["SesjaPracyController", "KierownikController", "KorektaSesjiController", "UzytkownikController",
+         ["AuthController", "SesjaPracyController", "KierownikController", "KorektaSesjiController", "UzytkownikController",
           "DzialController", "StatusController", "ObslugaBledow", "AktualnyUzytkownik"]),
         ("Serwisy (service)",
-         ["SesjaPracyService", "CzasPracyDzialuService", "KorektaSesjiService", "UzytkownikService",
-          "DzialService", "UprawnieniaService", "wyjątki biznesowe (409, 403, 404)"]),
+         ["AuthService", "SesjaPracyService", "CzasPracyDzialuService", "KorektaSesjiService", "UzytkownikService",
+          "DzialService", "UprawnieniaService", "wyjątki (401, 403, 404, 409)"]),
         ("Model dziedziny (model)",
          ["Uzytkownik", "Dzial", "SesjaPracy", "Przerwa", "WniosekUrlopowy", "Rola", "StatusWniosku"]),
         ("Obiekty transferu danych (dto)",
@@ -189,7 +191,7 @@ def components():
     W, H = 1240, 690
     b = ""
     b += component(380, 20, 420, 92, "Frontend (React)",
-                   ["StronaStartowa, PanelPracownika,", "PanelKierownika, PanelAdministratora, api.ts"])
+                   ["Logowanie, StronaStartowa, PanelPracownika,", "PanelKierownika, PanelAdministratora, api.ts"])
     b += rect(20, 170, 1200, 362, fill="#fbfcfe", rx=6, sw=1.5)
     b += t(36, 192, "Backend (Spring Boot)", 14, anchor="start", weight="bold")
     b += component(50, 250, 340, 120, "Czas pracy",
@@ -198,8 +200,9 @@ def components():
     b += component(430, 250, 300, 104, "Konta i działy",
                    ["UzytkownikController, DzialController", "UzytkownikService, DzialService"])
     b += component(770, 250, 190, 88, "Status systemu", ["StatusController"])
-    b += component(1000, 210, 200, 80, "Logowanie (JWT)", ["planowany"], plan=True)
-    b += component(1000, 320, 200, 80, "Wnioski urlopowe", ["planowany, KM3"], plan=True)
+    b += component(990, 250, 210, 104, "Logowanie (JWT)",
+                   ["AuthController, AuthService", "SecurityConfig, JwtFilter,", "JwtService"])
+    b += component(990, 422, 210, 80, "Wnioski urlopowe", ["planowany, KM3"], plan=True)
     b += component(50, 422, 250, 80, "Uprawnienia", ["UprawnieniaService"])
     b += component(330, 422, 630, 84, "Model i repozytoria",
                    ["encje: Uzytkownik, Dzial, SesjaPracy, Przerwa, WniosekUrlopowy",
@@ -208,13 +211,16 @@ def components():
     s1, y1 = lollipop(220, 250, "REST /api/sesje, /api/kierownik, /api/admin")
     s2, y2 = lollipop(580, 250, "REST /api/uzytkownicy, /api/dzialy")
     s3, y3 = lollipop(865, 250, "REST /api/status")
-    b += s1 + s2 + s3
+    s4, y4 = lollipop(1095, 250, "REST /api/auth")
+    b += s1 + s2 + s3 + s4
     # frontend korzysta z interfejsow
     b += polyline([(450, 112), (450, 150), (220, 150), (220, y1 - 2)], dashed=True, end="open")
     b += polyline([(580, 112), (580, y2 - 2)], dashed=True, end="open")
     b += polyline([(760, 112), (760, 150), (865, 150), (865, y3 - 2)], dashed=True, end="open")
     b += t(335, 145, "«use»", 11, style="italic")
-    b += szary(polyline([(800, 66), (1100, 66), (1100, 208)], dashed=True, end="open"))
+    b += polyline([(800, 66), (1095, 66), (1095, y4 - 2)], dashed=True, end="open")
+    # logowanie odczytuje konta z repozytorium
+    b += polyline([(1040, 354), (1040, 385), (920, 385), (920, 420)], dashed=True, end="open")
     # zaleznosci wewnatrz backendu
     b += polyline([(120, 370), (120, 420)], dashed=True, end="open")
     b += t(128, 400, "«use»", 11, anchor="start", style="italic")
@@ -292,7 +298,7 @@ def sequence():
 
     y = 150
     b += msg(0, 1, y, "kliknięcie „Rozpocznij pracę”", num=1)
-    b += msg(1, 2, 185, "POST /api/sesje/start", num=2)
+    b += msg(1, 2, 185, "POST /api/sesje/start (token JWT)", num=2)
     b += msg(2, 3, 220, "id()", num=3)
     b += msg(3, 2, 252, "uzytkownikId", ret=True)
     b += msg(2, 4, 290, "rozpocznijPrace(uzytkownikId)", num=4)

@@ -68,6 +68,7 @@ powershell -ExecutionPolicy Bypass -File docs\km1\build_pdf.ps1
 
 | Osoba | Zakres |
 |---|---|
-| Szymon Dudek | Backend: sesje pracy, przerwy, nadgodziny, raporty |
+| Szymon Dudek | Backend: sesje pracy, przerwy, nadgodziny, podgląd działu, korekty wpisów |
 | Bartosz Fijołek | Frontend: panele pracownika, kierownika i administratora |
-| Bartłomiej Łukasiewicz | Logowanie i uprawnienia (Spring Security, JWT), konta, działy, wnioski urlopowe |
+| Bartłomiej Łukasiewicz | Logowanie i uprawnienia (Spring Security, JWT), konta, działy |
+| Bartłomiej Sobieraj | Wnioski urlopowe (UC06, UC08), raport miesięczny CSV (UC09) |

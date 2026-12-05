@@ -6,25 +6,25 @@ Projekt zaliczeniowy z przedmiotu **Modelowanie i analiza systemów informatyczn
 
 | Osoba | GitHub | Zakres |
 |---|---|---|
-| Szymon Dudek | DudekSzymon (właściciel repo) | backend: sesje pracy, przerwy, nadgodziny, podgląd działu, korekty wpisów, raporty, dokumentacja |
+| Szymon Dudek | DudekSzymon (właściciel repo) | backend: sesje pracy, przerwy, nadgodziny, podgląd działu, korekty wpisów, dokumentacja |
 | Bartosz Fijołek | bartoszfijolek | frontend: panele pracownika, kierownika, administratora |
-| Bartłomiej Łukasiewicz | BartekELL1994 | logowanie (Spring Security + JWT), konta, działy, wnioski urlopowe |
+| Bartłomiej Łukasiewicz | BartekELL1994 | logowanie (Spring Security + JWT), konta, działy |
+| Bartłomiej Sobieraj | ? (może `bdb157`, niepotwierdzone) | wnioski urlopowe (UC06, UC08), raport CSV (UC09) – KM3 |
 
-Prowadzący ocenia wkład po historii Gita, więc każdy commituje swoją część ze swojego konta. W repo jest też konto `bdb157` z prawem zapisu – nieznane, użytkownik miał sprawdzić, kto to.
+Prowadzący ocenia wkład po historii Gita, więc każdy commituje swoją część ze swojego konta. W repo jest też konto `bdb157` z prawem zapisu – nie wiadomo, czyje (może Sobieraja).
 
 ## Stan (aktualizuj po każdym etapie)
 
-- Na `main`: szkielet, UC02–UC05 (sesje pracy), UC07 (podgląd działu), UC10–UC11 (konta i działy, Bartłomiej), UC12 (korekty), panel pracownika w React z tymczasowym wyborem użytkownika, dokumentacja KM2. 33 testy.
-- Brakuje do MVP: logowanie JWT (Bartłomiej), panele kierownika i administratora w React (Bartosz). Szczegółowe zadania: `docs/ZADANIA.md`. Nie robić ich z konta Szymona bez wyraźnej prośby (ocena indywidualnego wkładu po historii Gita). Endpointy `/api/uzytkownicy` i `/api/dzialy` nie sprawdzają jeszcze roli – dodać `UprawnieniaService.wymagajRoli(..., ADMINISTRATOR)` razem z logowaniem.
+- Na `main`: całe MVP KM2. Sesje pracy (UC02–UC05), podgląd działu (UC07), korekty (UC12) – Szymon. Logowanie JWT i role (UC01), konta i działy (UC10–UC11) – Bartłomiej (PR #2, #5). Panele pracownika (Szymon), kierownika i administratora (Bartosz, PR #6). 45 testów.
+- KM2 oddane 05.12.2026 (data wpisana w `docs/km2/dokumentacja_km2.html`, PDF 12 stron).
 - KM3: wnioski urlopowe (UC06, UC08), raport CSV (UC09), Docker Compose całości, metryki, graf zależności.
-- Data oddania KM2 w `docs/km2/dokumentacja_km2.html` – żółte pole do uzupełnienia, gdy będzie znany termin.
 
 ## Kamienie milowe
 
 - **KM1** (analiza i projekt): oddany 21.11.2026. Źródła: `docs/km1/`.
-- **KM2** (MVP + diagramy sekwencji, aktywności, warstw, komponentów, diagram klas wg kodu): w trakcie, termin do ustalenia. Źródła: `docs/km2/`. PDF musi zawierać też zaktualizowaną część z KM1.
+- **KM2** (MVP + diagramy sekwencji, aktywności, warstw, komponentów, diagram klas wg kodu): oddany 05.12.2026. Źródła: `docs/km2/`. PDF musi zawierać też zaktualizowaną część z KM1.
 - **KM3** (finał): metryki kodu, graf zależności, kluczowe fragmenty kodu, wnioski, ZIP z kodem.
-- PDF na Moodle **2 dni przed** terminem. Nazwa pliku: `1IZ22B_MASI_PRO_KM_<nr>_Dudek_Fijolek_Lukasiewicz.pdf`.
+- PDF na Moodle **2 dni przed** terminem. Nazwa pliku: `1IZ22B_MASI_PRO_KM_<nr>_Dudek_Fijolek_Lukasiewicz_Sobieraj.pdf`.
 - Dokumentacja musi być **zgodna z kodem** (wymóg regulaminu). Diagramy rysować do tego, co jest zaimplementowane, a planowane elementy oznaczać jako planowane.
 
 ## Zakres systemu (z KM1, uproszczony – nie rozszerzać bez potrzeby)
@@ -54,11 +54,11 @@ Maven nie jest zainstalowany globalnie: używać `mvnw` (wrapper). Docker Deskto
 
 ## Ważne szczegóły implementacji
 
-- **Tymczasowe uwierzytelnianie:** `controller/AktualnyUzytkownik` czyta id z nagłówka `X-Uzytkownik-Id`. Po dodaniu JWT zmienić tylko tę klasę.
+- **Uwierzytelnianie:** JWT (`security/JwtService`, `JwtFilter`, `SecurityConfig`), `POST /api/auth/login`. `controller/AktualnyUzytkownik` bierze id z `SecurityContext`. Publiczne tylko `/api/auth/**` i `/api/status`.
 - Czas zdarzeń zawsze z beana `Clock` (`config/ZegarConfig`, strefa Europe/Warsaw), nigdy z klienta. W testach `Clock.fixed`.
 - Logika czasu pracy w encjach (`SesjaPracy.czasPracy()`, `nadgodziny()`), reguły (jedna trwająca praca, konto aktywne) w `SesjaPracyService`.
 - Błędy: `BladBiznesowyException` → 409, `NieZnalezionoException` → 404 (`ObslugaBledow`), odpowiedź `{"blad": "..."}`.
-- Dane testowe (profil dev, `config/DaneTestowe`): admin id 1, kierownik id 2, pracownik id 3; hasła z prefiksem `{noop}`.
+- Dane testowe (profil dev, `config/DaneTestowe`): admin id 1, kierownik id 2, pracownik id 3; hasła admin123, kierownik123, pracownik123 (BCrypt).
 - Nazewnictwo kodu po polsku bez znaków diakrytycznych w identyfikatorach.
 
 ## Zasady pracy z repozytorium

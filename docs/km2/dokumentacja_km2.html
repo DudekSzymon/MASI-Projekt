@@ -59,8 +59,8 @@
   <tr><td colspan="2"><b>Studia niestacjonarne (semestr zimowy)</b></td></tr>
   <tr><td style="width:50%"><b>Modelowanie i analiza systemów informatycznych</b></td><td><b>2026/2027</b></td></tr>
   <tr><td colspan="2"><b>Projekt, kamień milowy 2</b><br>Temat: System rejestracji czasu pracy</td></tr>
-  <tr><td><b>Imię i nazwisko:</b><br>Szymon Dudek<br>Bartosz Fijołek<br>Bartłomiej Łukasiewicz</td><td><b>Grupa:</b><br>1IZ22B</td></tr>
-  <tr><td colspan="2"><b>Dzień oddania:</b> <span class="todo">[dd.mm.2026]</span></td></tr>
+  <tr><td><b>Imię i nazwisko:</b><br>Szymon Dudek<br>Bartosz Fijołek<br>Bartłomiej Łukasiewicz<br>Bartłomiej Sobieraj</td><td><b>Grupa:</b><br>1IZ22B</td></tr>
+  <tr><td colspan="2"><b>Dzień oddania:</b> 05.12.2026</td></tr>
 </table>
 
 <h1>1.&nbsp;&nbsp;Temat projektu</h1>
@@ -95,7 +95,7 @@
   <li>React 19 i TypeScript (Vite, React Router) po stronie przeglądarki,</li>
   <li>bazy danych PostgreSQL 16 uruchamianej w Dockerze, a do szybkiego uruchamiania i testów bazy H2 w pamięci,</li>
   <li>JUnit 5 i Mockito do testów automatycznych,</li>
-  <li>Spring Security i tokenów JWT do logowania (w trakcie realizacji),</li>
+  <li>Spring Security i tokenów JWT do logowania,</li>
   <li>Git i GitHub do wspólnej pracy nad kodem,</li>
   <li>IntelliJ IDEA i Visual Studio Code jako środowisk programistycznych.</li>
 </ul>
@@ -168,7 +168,7 @@
   <h1>10.&nbsp;&nbsp;Diagram komponentów</h1>
   <img src="diagrams/components.svg" alt="Diagram komponentów">
   <div class="podpis">Rysunek 4. Diagram komponentów</div>
-<p>Frontend korzysta z interfejsów REST udostępnianych przez komponenty backendu. Komponent <i>Czas pracy</i> obsługuje rejestrację czasu pracy, podgląd działu przez kierownika i poprawianie wpisów przez administratora. Przed każdą operacją kierownika i administratora sprawdza rolę użytkownika w komponencie <i>Uprawnienia</i>. Komponent <i>Konta i działy</i> pozwala zakładać konta, nadawać role i tworzyć działy. Oba korzystają z komponentu <i>Model i repozytoria</i>, który łączy się z bazą danych. Komponenty narysowane linią przerywaną (logowanie i wnioski urlopowe) zostaną dodane do kodu w kolejnym etapie.</p>
+<p>Frontend korzysta z interfejsów REST udostępnianych przez komponenty backendu. Komponent <i>Czas pracy</i> obsługuje rejestrację czasu pracy, podgląd działu przez kierownika i poprawianie wpisów przez administratora. Przed każdą operacją kierownika i administratora sprawdza rolę użytkownika w komponencie <i>Uprawnienia</i>. Komponent <i>Konta i działy</i> pozwala zakładać konta, nadawać role i tworzyć działy. Komponent <i>Logowanie (JWT)</i> sprawdza e-mail i hasło, a potem wydaje token. Filtr <i>JwtFilter</i> sprawdza ten token przy każdym żądaniu, więc bez logowania serwer odpowiada błędem 401. Wszystkie te komponenty korzystają z komponentu <i>Model i repozytoria</i>, który łączy się z bazą danych. Komponent narysowany linią przerywaną (wnioski urlopowe) zostanie dodany do kodu w kamieniu milowym 3.</p>
 </div>
 
 
@@ -179,7 +179,7 @@
 </div>
 
 <div class="po-rys">
-<p>Diagram sekwencji pokazuje, co dzieje się po kliknięciu przycisku „Rozpocznij pracę”. Frontend wysyła żądanie <code>POST /api/sesje/start</code>. Kontroler ustala, kto wysłał żądanie, i wywołuje serwis. Serwis pobiera użytkownika i sprawdza, czy ma on trwającą sesję. Jeżeli tak, zwraca błąd, który trafia do przeglądarki jako odpowiedź 409 z komunikatem. Jeżeli nie, serwis pobiera bieżący czas z zegara serwera, tworzy nową sesję pracy i zapisuje ją w bazie. Na końcu frontend dostaje dane sesji i pokazuje status „W pracy”.</p>
+<p>Diagram sekwencji pokazuje, co dzieje się po kliknięciu przycisku „Rozpocznij pracę”. Frontend wysyła żądanie <code>POST /api/sesje/start</code> razem z tokenem JWT. Kontroler ustala na podstawie tokenu, kto wysłał żądanie, i wywołuje serwis. Serwis pobiera użytkownika i sprawdza, czy ma on trwającą sesję. Jeżeli tak, zwraca błąd, który trafia do przeglądarki jako odpowiedź 409 z komunikatem. Jeżeli nie, serwis pobiera bieżący czas z zegara serwera, tworzy nową sesję pracy i zapisuje ją w bazie. Na końcu frontend dostaje dane sesji i pokazuje status „W pracy”.</p>
 </div>
 
 <div class="pion">
@@ -192,22 +192,28 @@
 <p>Diagram aktywności przedstawia cały dzień pracy. Podzielono go na dwa tory: pracownika i systemu. Po kliknięciu „Rozpocznij pracę” system sprawdza, czy pracownik nie ma już trwającej sesji, i zapisuje rozpoczęcie. Następnie pracownik pracuje i może dowolną liczbę razy zrobić przerwę. Po kliknięciu „Zakończ pracę” system kończy ewentualną trwającą przerwę, zapisuje zakończenie i liczy czas pracy oraz nadgodziny.</p>
 
 <h1>13.&nbsp;&nbsp;Stan implementacji</h1>
-<p>Na tym etapie działa serwer z większością funkcji MVP. Zrobiono:</p>
+<p>Na tym etapie działają wszystkie funkcje MVP. Zrobiono:</p>
 <ul>
   <li>projekt serwera w Spring Boot i projekt strony w React, połączone przez REST API,</li>
   <li>encje i repozytoria zgodne z diagramem klas,</li>
+  <li>logowanie adresem e-mail i hasłem przez Spring Security i tokeny JWT. Hasła są zapisane w bazie jako skrót BCrypt, a zablokowane konto nie może się zalogować (UC01),</li>
   <li>rozpoczynanie i kończenie pracy oraz przerw, z blokadą drugiej rozpoczętej pracy (UC02 do UC04),</li>
   <li>podgląd czasu pracy z podziałem na dni i liczenie nadgodzin ponad dzienną normę (UC05),</li>
   <li>podgląd czasu pracy działu przez kierownika, który widzi tylko swój dział (UC07),</li>
   <li>zakładanie, edycję i blokowanie kont, nadawanie ról oraz tworzenie działów (UC10, UC11),</li>
   <li>poprawianie błędnych i dodawanie brakujących wpisów przez administratora, bez wpisów z przyszłości i nachodzących na siebie (UC12),</li>
   <li>sprawdzanie roli użytkownika po stronie serwera i czytelne komunikaty błędów,</li>
-  <li>panel pracownika w przeglądarce: duże przyciski „Rozpocznij pracę”, „Przerwa” i „Zakończ pracę”, bieżący stan z licznikiem czasu oraz tabela czasu pracy i nadgodzin z wybranego miesiąca. Panel działa także na telefonie,</li>
-  <li>33 testy automatyczne (wszystkie przechodzą), które sprawdzają liczenie czasu pracy i nadgodzin, reguły rejestracji, uprawnienia oraz zarządzanie kontami i działami.</li>
+  <li>stronę logowania. Po zalogowaniu użytkownik trafia do swojego panelu, a menu pokazuje tylko strony dostępne dla jego roli,</li>
+  <li>panel pracownika: duże przyciski „Rozpocznij pracę”, „Przerwa” i „Zakończ pracę”, bieżący stan z licznikiem czasu oraz tabela czasu pracy i nadgodzin z wybranego miesiąca. Panel działa także na telefonie,</li>
+  <li>panel kierownika: lista pracowników działu z aktualnym stanem, czasem pracy i nadgodzinami z miesiąca. Po kliknięciu pracownika widać jego czas pracy z każdego dnia,</li>
+  <li>panel administratora: zakładki do zarządzania kontami, działami i wpisami czasu pracy,</li>
+  <li>45 testów automatycznych (wszystkie przechodzą), które sprawdzają liczenie czasu pracy i nadgodzin, reguły rejestracji, logowanie, uprawnienia oraz zarządzanie kontami i działami.</li>
 </ul>
+<div style="break-inside: avoid">
 <p>Udostępnione adresy REST API:</p>
 <table class="t">
   <thead><tr><th style="width:42%">Adres</th><th>Działanie</th></tr></thead>
+  <tr><td><code>POST /api/auth/login</code></td><td>logowanie i wydanie tokenu JWT (UC01)</td></tr>
   <tr><td><code>POST /api/sesje/start</code></td><td>rozpoczęcie pracy (UC02)</td></tr>
   <tr><td><code>POST /api/sesje/przerwa/start</code></td><td>rozpoczęcie przerwy (UC03)</td></tr>
   <tr><td><code>POST /api/sesje/przerwa/stop</code></td><td>zakończenie przerwy (UC03)</td></tr>
@@ -224,15 +230,17 @@
   <tr><td><code>GET /api/status</code></td><td>sprawdzenie, czy serwer działa</td></tr>
 </table>
 <div class="podpis">Tabela 1. Adresy REST API</div>
-<p>W trakcie realizacji są logowanie przez Spring Security i tokeny JWT oraz panele kierownika i administratora w React. Do czasu dodania logowania użytkownika wybiera się z listy „Zalogowany jako” w nagłówku strony, a serwer rozpoznaje go po nagłówku <code>X-Uzytkownik-Id</code>. Odpowiada za to jedna klasa <i>AktualnyUzytkownik</i>, więc po dodaniu logowania wystarczy zmienić tylko ją. Wnioski urlopowe i raport CSV zostaną wykonane w kamieniu milowym 3.</p>
-<p>Instrukcja uruchomienia znajduje się w pliku <code>README.md</code> w repozytorium. Serwer można uruchomić bez Dockera poleceniem <code>mvnw spring-boot:run -Dspring-boot.run.profiles=dev</code>, a stronę poleceniem <code>npm run dev</code>.</p>
+</div>
+<p>Wszystkie adresy poza <code>/api/auth/login</code> i <code>/api/status</code> wymagają tokenu JWT w nagłówku <code>Authorization</code>. Bez tokenu serwer zwraca błąd 401, a przy braku uprawnień błąd 403. Wnioski urlopowe i raport CSV zostaną wykonane w kamieniu milowym 3.</p>
+<p>Instrukcja uruchomienia znajduje się w pliku <code>README.md</code> w repozytorium. Serwer można uruchomić bez Dockera poleceniem <code>mvnw spring-boot:run -Dspring-boot.run.profiles=dev</code>, a stronę poleceniem <code>npm run dev</code>. Do testów przygotowano konta admin@firma.pl, kierownik@firma.pl i pracownik@firma.pl.</p>
 
 <h1>14.&nbsp;&nbsp;Repozytorium projektu</h1>
 <p>Kod projektu znajduje się we wspólnym repozytorium Git pod adresem <a href="https://github.com/DudekSzymon/MASI-Projekt">https://github.com/DudekSzymon/MASI-Projekt</a>. Każde zadanie jest wykonywane na osobnej gałęzi i trafia do gałęzi głównej przez pull request. Każdy członek zespołu zapisuje zmiany ze swojego konta. Podział prac w zespole:</p>
 <ul>
-  <li>Szymon Dudek odpowiada za backend, czyli zapisywanie czasu pracy, liczenie nadgodzin i raporty.</li>
+  <li>Szymon Dudek odpowiada za backend, czyli zapisywanie czasu pracy, liczenie nadgodzin, podgląd działu i poprawianie wpisów.</li>
   <li>Bartosz Fijołek odpowiada za frontend, czyli strony pracownika, kierownika i administratora.</li>
-  <li>Bartłomiej Łukasiewicz odpowiada za logowanie, uprawnienia, konta, działy i wnioski urlopowe.</li>
+  <li>Bartłomiej Łukasiewicz odpowiada za logowanie, uprawnienia, konta i działy.</li>
+  <li>Bartłomiej Sobieraj odpowiada za wnioski urlopowe i raport miesięczny CSV.</li>
 </ul>
 </div>
 

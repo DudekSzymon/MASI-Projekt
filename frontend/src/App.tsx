@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import StronaStartowa from './pages/StronaStartowa'
 import Logowanie from './pages/Logowanie'
@@ -7,6 +8,22 @@ import PanelAdministratora from './pages/PanelAdministratora'
 import { useAktualnyUzytkownik } from './uzytkownik/kontekst'
 
 const NAZWY_ROL = { PRACOWNIK: 'pracownik', KIEROWNIK: 'kierownik', ADMINISTRATOR: 'administrator' } as const
+
+/** Biezaca godzina w naglowku, odswiezana co sekunde (tylko do wyswietlania, czas pracy zapisuje serwer). */
+function Zegar() {
+  const [teraz, setTeraz] = useState(() => new Date())
+
+  useEffect(() => {
+    const id = setInterval(() => setTeraz(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <span className="zegar">
+      <strong>Kielce</strong> · {teraz.toLocaleTimeString('pl-PL')}
+    </span>
+  )
+}
 
 export default function App() {
   const { uzytkownik, wyloguj } = useAktualnyUzytkownik()
@@ -21,18 +38,18 @@ export default function App() {
   return (
     <>
       <header className="naglowek">
-        <strong>Rejestracja czasu pracy</strong>
+        <NavLink to="/" className="znak">Czas pracy</NavLink>
         <nav>
-          <NavLink to="/" end>Start</NavLink>
           {(rola === 'PRACOWNIK' || rola === 'KIEROWNIK') && <NavLink to="/pracownik">Mój czas pracy</NavLink>}
           {rola === 'KIEROWNIK' && <NavLink to="/kierownik">Mój dział</NavLink>}
           {rola === 'ADMINISTRATOR' && <NavLink to="/administrator">Administracja</NavLink>}
         </nav>
+        <Zegar />
         <div className="uzytkownik-panel">
           {uzytkownik ? (
             <>
               <span>
-                {uzytkownik.imie} {uzytkownik.nazwisko} ({NAZWY_ROL[uzytkownik.rola]})
+                {uzytkownik.imie} {uzytkownik.nazwisko} <span className="rola">· {NAZWY_ROL[uzytkownik.rola]}</span>
               </span>
               <button type="button" className="przycisk-wyloguj" onClick={obsluzWylogowanie}>
                 Wyloguj

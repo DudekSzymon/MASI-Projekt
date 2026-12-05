@@ -2,7 +2,11 @@
 
 Historia zmian projektu „System rejestracji czasu pracy”. Najnowsze zmiany na górze.
 
-## [W trakcie] – KM2
+## [KM2] – oddany 2026-12-05
+
+### Dokumentacja KM2 – wersja końcowa (Szymon Dudek, 2026-12-05)
+- Data oddania 05.12.2026.
+- Logowanie JWT i panele kierownika i administratora opisane jako gotowe: diagram warstw (pakiet `security`, `AuthController`, `AuthService`), diagram komponentów (komponent „Logowanie (JWT)” bez oznaczenia „planowany”), sekwencja z tokenem JWT, rozdział 13 i tabela API z `POST /api/auth/login`, 45 testów.
 
 ### Panele kierownika i administratora w React (Bartosz Fijołek, 2026-12-05)
 - `PanelKierownika` (UC07): podgląd czasu pracy pracowników działu z aktualnym stanem, sumami czasu i nadgodzin, przełączaniem miesięcy oraz widokiem szczegółowym dni po kliknięciu pracownika.

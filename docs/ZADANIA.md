@@ -43,4 +43,4 @@ Typy odpowiedzi są w `frontend/src/typy.ts`, formatowanie czasu w `frontend/src
 
 ---
 
-Po zrobieniu swojej części dopisz krótką notkę w `CHANGELOG.md`. Szymon zaktualizuje rozdział „Stan implementacji” w sprawozdaniu KM2.
+Po zrobieniu swojej części dopisz krótką notkę w `docs/CHANGELOG.md`. Szymon zaktualizuje rozdział „Stan implementacji” w sprawozdaniu KM2.

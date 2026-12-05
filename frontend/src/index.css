@@ -280,11 +280,13 @@ button.stop { background: var(--czerwony); }
   font-weight: 500;
 }
 
-.pole input {
+.pole input,
+.pole select {
   padding: 10px 12px;
   font: inherit;
   border: 1px solid var(--ramka);
   border-radius: 6px;
+  background: #fff;
 }
 
 .przycisk-glowny {
@@ -294,4 +296,151 @@ button.stop { background: var(--czerwony); }
   background: var(--niebieski);
   border: none;
   border-radius: 6px;
+}
+
+/* zakladki, znaczniki stanu i formularze w panelach kierownika oraz administratora */
+.zakladki {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--ramka);
+  padding-bottom: 10px;
+}
+
+.zakladka {
+  padding: 8px 14px;
+  border: 1px solid var(--ramka);
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2933;
+  font-weight: 500;
+}
+
+.zakladka.aktywna {
+  background: var(--niebieski);
+  border-color: var(--niebieski);
+  color: #fff;
+}
+
+.znacznik {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.znacznik-poza_praca {
+  background: #eef2f7;
+  color: #52606d;
+}
+
+.znacznik-w_pracy,
+.znacznik-aktywny {
+  background: #e6f4ef;
+  color: var(--zielony);
+}
+
+.znacznik-przerwa {
+  background: #fef3e6;
+  color: var(--pomaranczowy);
+}
+
+.znacznik-zablokowany {
+  background: #fdecec;
+  color: var(--czerwony);
+}
+
+.wiersz-klikalny {
+  cursor: pointer;
+}
+
+.wiersz-klikalny:hover {
+  background: #f8fafc;
+}
+
+.wiersz-wybrany {
+  background: #e8f0fa;
+}
+
+.wiersz-wybrany:hover {
+  background: #dce8f8;
+}
+
+.szczegoly-sekcja {
+  margin-top: 24px;
+}
+
+.formularz-karta {
+  margin-bottom: 20px;
+}
+
+.formularz-karta h3 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+}
+
+.formularz-siatka {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.akcje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.przycisk-maly {
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid var(--ramka);
+  background: #fff;
+  color: #1f2933;
+}
+
+.przycisk-maly:hover {
+  background: #eef2f7;
+}
+
+.przycisk-drugi {
+  padding: 10px 16px;
+  font-weight: 500;
+  border-radius: 6px;
+  border: 1px solid var(--ramka);
+  background: #fff;
+  color: #1f2933;
+}
+
+.przycisk-zielony {
+  border-color: var(--zielony);
+  color: var(--zielony);
+}
+
+.przycisk-niebezpieczny {
+  border-color: var(--czerwony);
+  color: var(--czerwony);
+}
+
+.filtry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+}
+
+.filtry .pole {
+  min-width: 240px;
+}
+
+.komunikat-sukces {
+  color: var(--zielony);
+  font-weight: 600;
 }

@@ -6,11 +6,12 @@ Projekt zaliczeniowy z przedmiotu **Modelowanie i analiza systemów informatyczn
 
 | Osoba | GitHub | Zakres |
 |---|---|---|
-| Szymon Dudek | DudekSzymon (właściciel repo) | backend: sesje pracy, przerwy, nadgodziny, podgląd działu, korekty wpisów, raporty, dokumentacja |
+| Szymon Dudek | DudekSzymon (właściciel repo) | backend: sesje pracy, przerwy, nadgodziny, podgląd działu, korekty wpisów, dokumentacja |
 | Bartosz Fijołek | bartoszfijolek | frontend: panele pracownika, kierownika, administratora |
-| Bartłomiej Łukasiewicz | BartekELL1994 | logowanie (Spring Security + JWT), konta, działy, wnioski urlopowe |
+| Bartłomiej Łukasiewicz | BartekELL1994 | logowanie (Spring Security + JWT), konta, działy |
+| Bartłomiej Sobieraj | ? (może `bdb157`, niepotwierdzone) | wnioski urlopowe (UC06, UC08), raport CSV (UC09) – KM3 |
 
-Prowadzący ocenia wkład po historii Gita, więc każdy commituje swoją część ze swojego konta. W repo jest też konto `bdb157` z prawem zapisu – nieznane, użytkownik miał sprawdzić, kto to.
+Prowadzący ocenia wkład po historii Gita, więc każdy commituje swoją część ze swojego konta. W repo jest też konto `bdb157` z prawem zapisu – nie wiadomo, czyje (może Sobieraja).
 
 ## Stan (aktualizuj po każdym etapie)
 
@@ -23,7 +24,7 @@ Prowadzący ocenia wkład po historii Gita, więc każdy commituje swoją częś
 - **KM1** (analiza i projekt): oddany 21.11.2026. Źródła: `docs/km1/`.
 - **KM2** (MVP + diagramy sekwencji, aktywności, warstw, komponentów, diagram klas wg kodu): oddany 05.12.2026. Źródła: `docs/km2/`. PDF musi zawierać też zaktualizowaną część z KM1.
 - **KM3** (finał): metryki kodu, graf zależności, kluczowe fragmenty kodu, wnioski, ZIP z kodem.
-- PDF na Moodle **2 dni przed** terminem. Nazwa pliku: `1IZ22B_MASI_PRO_KM_<nr>_Dudek_Fijolek_Lukasiewicz.pdf`.
+- PDF na Moodle **2 dni przed** terminem. Nazwa pliku: `1IZ22B_MASI_PRO_KM_<nr>_Dudek_Fijolek_Lukasiewicz_Sobieraj.pdf`.
 - Dokumentacja musi być **zgodna z kodem** (wymóg regulaminu). Diagramy rysować do tego, co jest zaimplementowane, a planowane elementy oznaczać jako planowane.
 
 ## Zakres systemu (z KM1, uproszczony – nie rozszerzać bez potrzeby)

@@ -15,7 +15,6 @@ import pl.psk.czaspracy.repository.UzytkownikRepository;
 import java.time.Clock;
 import java.time.LocalDateTime;
 
-/** Poprawianie blednych i dodawanie brakujacych wpisow czasu pracy przez administratora (UC12). */
 @Service
 @Transactional
 public class KorektaSesjiService {
@@ -35,7 +34,6 @@ public class KorektaSesjiService {
         this.zegar = zegar;
     }
 
-    /** Wpisy pracownika z miesiaca, zeby administrator mogl wybrac ten do poprawy. */
     @Transactional(readOnly = true)
     public PodsumowanieMiesiacaDto sesjePracownika(Long adminId, Long uzytkownikId, int rok, int miesiac) {
         uprawnienia.wymagajRoli(adminId, Rola.ADMINISTRATOR);

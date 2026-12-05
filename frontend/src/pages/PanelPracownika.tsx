@@ -10,7 +10,6 @@ const OPIS_STANU = {
   PRZERWA: 'Przerwa',
 } as const
 
-/** Panel pracownika: rejestracja czasu pracy (UC02-UC04) i podglad swojego czasu pracy (UC05). */
 export default function PanelPracownika() {
   const { uzytkownik } = useAktualnyUzytkownik()
   const dzis = new Date()
@@ -38,7 +37,6 @@ export default function PanelPracownika() {
     if (uzytkownik) odswiez()
   }, [uzytkownik, odswiez])
 
-  // licznik trwajacej pracy odswiezany co 20 sekund
   useEffect(() => {
     const zegar = setInterval(() => setTik((t) => t + 1), 20000)
     return () => clearInterval(zegar)

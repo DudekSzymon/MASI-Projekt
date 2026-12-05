@@ -1,4 +1,3 @@
-// Formatowanie czasu i dat do wyswietlenia (strefa przegladarki, jezyk polski).
 
 /** 455 -> "7 h 35 min" */
 export function czasTrwania(minuty: number): string {

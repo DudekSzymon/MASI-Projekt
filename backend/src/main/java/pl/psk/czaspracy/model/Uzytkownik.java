@@ -39,10 +39,8 @@ public class Uzytkownik {
 
     private boolean aktywny = true;
 
-    /** Dzienna norma czasu pracy w godzinach (domyslnie 8). */
     private int normaDzienna = 8;
 
-    /** Asocjacja "nalezy do" z diagramu klas. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "dzial_id")
     private Dzial dzial;
@@ -62,7 +60,7 @@ public class Uzytkownik {
         this.aktywny = false;
     }
 
-    /** Suma czasu pracy (po odjeciu przerw) z sesji rozpoczetych w podanym okresie. */
+    /** Liczy sesje wedlug dnia rozpoczecia. */
     public Duration czasPracy(LocalDate od, LocalDate doDnia) {
         return sesje.stream()
                 .filter(s -> !s.getRozpoczecie().toLocalDate().isBefore(od)

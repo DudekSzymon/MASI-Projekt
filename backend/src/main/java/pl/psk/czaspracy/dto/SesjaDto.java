@@ -6,7 +6,6 @@ import pl.psk.czaspracy.model.SesjaPracy;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Sesja pracy zwracana przez API. */
 public record SesjaDto(
         Long id,
         LocalDateTime rozpoczecie,

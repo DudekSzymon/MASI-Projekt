@@ -22,7 +22,6 @@ function doIsoSekundy(wartosc: string): string {
   return wartosc.length === 16 ? `${wartosc}:00` : wartosc
 }
 
-/** Panel administratora: zarzadzanie kontami (UC10), dzialami (UC11) i korektami wpisow (UC12). */
 export default function PanelAdministratora() {
   const [zakladka, setZakladka] = useState<Zakladka>('konta')
   const [uzytkownicy, setUzytkownicy] = useState<UzytkownikDto[]>([])

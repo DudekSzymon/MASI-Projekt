@@ -5,7 +5,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import pl.psk.czaspracy.service.BladLogowaniaException;
 
-/** Ustala id zalogowanego uzytkownika na podstawie tokenu JWT zapisanego w SecurityContext. */
 @Component
 public class AktualnyUzytkownik {
 

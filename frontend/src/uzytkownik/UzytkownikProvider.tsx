@@ -15,7 +15,6 @@ function wczytajUzytkownika(): UzytkownikDto | null {
   }
 }
 
-/** Przechowuje dane zalogowanego uzytkownika oraz obsluguje logowanie i wylogowanie (JWT). */
 export default function UzytkownikProvider({ children }: { children: ReactNode }) {
   const [uzytkownik, setUzytkownik] = useState<UzytkownikDto | null>(wczytajUzytkownika)
 
@@ -28,7 +27,7 @@ export default function UzytkownikProvider({ children }: { children: ReactNode }
     try {
       localStorage.setItem(KLUCZ_UZYTKOWNIKA, JSON.stringify(odpowiedz.uzytkownik))
     } catch {
-      // brak dostepu do localStorage - sesja dziala do odswiezenia strony
+      // tryb prywatny bez localStorage
     }
     setUzytkownik(odpowiedz.uzytkownik)
     return odpowiedz.uzytkownik

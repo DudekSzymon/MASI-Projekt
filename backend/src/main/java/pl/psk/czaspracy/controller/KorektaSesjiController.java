@@ -10,7 +10,6 @@ import pl.psk.czaspracy.service.KorektaSesjiService;
 
 import java.time.LocalDate;
 
-/** REST API poprawiania wpisow czasu pracy przez administratora (UC12). */
 @RestController
 @RequestMapping("/api/admin")
 public class KorektaSesjiController {

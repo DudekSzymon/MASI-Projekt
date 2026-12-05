@@ -13,7 +13,6 @@ import pl.psk.czaspracy.repository.UzytkownikRepository;
 
 import java.util.List;
 
-/** Logika zarzadzania dzialami i przypisywania pracownikow (UC11). */
 @Service
 @Transactional
 public class DzialService {

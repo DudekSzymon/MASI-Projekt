@@ -4,7 +4,6 @@ import { api } from '../api'
 import type { StatusSerwera } from '../typy'
 import { useAktualnyUzytkownik } from '../uzytkownik/kontekst'
 
-/** Strona startowa: krotki opis systemu, skrot do logowania lub panelu i stan polaczenia z backendem. */
 export default function StronaStartowa() {
   const { uzytkownik } = useAktualnyUzytkownik()
   const [status, setStatus] = useState<StatusSerwera | null>(null)

@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAktualnyUzytkownik } from '../uzytkownik/kontekst'
 
-/** Ekran logowania adresem e-mail i haslem (UC01). */
 export default function Logowanie() {
   const { uzytkownik, zaloguj } = useAktualnyUzytkownik()
   const navigate = useNavigate()

@@ -8,7 +8,6 @@ import pl.psk.czaspracy.service.DzialService;
 
 import java.util.List;
 
-/** REST API zarzadzania dzialami (UC11). */
 @RestController
 @RequestMapping("/api/dzialy")
 public class DzialController {

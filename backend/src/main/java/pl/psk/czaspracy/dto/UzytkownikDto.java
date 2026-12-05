@@ -4,7 +4,7 @@ import pl.psk.czaspracy.model.Dzial;
 import pl.psk.czaspracy.model.Rola;
 import pl.psk.czaspracy.model.Uzytkownik;
 
-/** Dane uzytkownika zwracane przez API (bez skrotu hasla). */
+/** Bez skrotu hasla, zeby nie wyciekl przez API. */
 public record UzytkownikDto(
         Long id,
         String imie,

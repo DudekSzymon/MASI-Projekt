@@ -16,7 +16,6 @@ import pl.psk.czaspracy.repository.UzytkownikRepository;
 import java.util.List;
 import java.util.Locale;
 
-/** Logika zarzadzania kontami uzytkownikow i rolami (UC10). */
 @Service
 @Transactional
 public class UzytkownikService {

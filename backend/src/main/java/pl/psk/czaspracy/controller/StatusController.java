@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.Instant;
 import java.util.Map;
 
-/** Prosty endpoint do sprawdzenia, czy backend dziala (uzywa go tez frontend). */
 @RestController
 @RequestMapping("/api/status")
 public class StatusController {

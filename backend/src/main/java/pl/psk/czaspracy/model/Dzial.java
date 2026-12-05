@@ -19,7 +19,6 @@ public class Dzial {
     @Column(nullable = false, unique = true)
     private String nazwa;
 
-    /** Kierownik dzialu (asocjacja "kieruje" z diagramu klas). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "kierownik_id")
     private Uzytkownik kierownik;

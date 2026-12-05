@@ -13,7 +13,6 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import java.io.IOException;
 
-/** Konfiguracja Spring Security: tokeny JWT, brak sesji HTTP, publiczne /api/auth/** i /api/status. */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {

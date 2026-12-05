@@ -3,7 +3,6 @@ package pl.psk.czaspracy.dto;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Czas pracy pracownika z podzialem na dni oraz sumy z calego miesiaca. */
 public record PodsumowanieMiesiacaDto(
         int rok,
         int miesiac,

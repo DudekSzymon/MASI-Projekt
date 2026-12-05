@@ -9,7 +9,6 @@ import pl.psk.czaspracy.service.UzytkownikService;
 
 import java.util.List;
 
-/** REST API zarzadzania kontami uzytkownikow (UC10). */
 @RestController
 @RequestMapping("/api/uzytkownicy")
 public class UzytkownikController {

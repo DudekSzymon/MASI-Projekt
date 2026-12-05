@@ -11,7 +11,6 @@ import pl.psk.czaspracy.service.NieZnalezionoException;
 
 import java.util.Map;
 
-/** Zamienia wyjatki z serwisow na odpowiedzi HTTP z czytelnym komunikatem. */
 @RestControllerAdvice
 public class ObslugaBledow {
 

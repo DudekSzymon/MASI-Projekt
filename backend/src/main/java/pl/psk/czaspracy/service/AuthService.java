@@ -12,7 +12,6 @@ import pl.psk.czaspracy.security.JwtService;
 
 import java.util.Locale;
 
-/** Logowanie uzytkownikow i wydawanie tokenow JWT (UC01). */
 @Service
 @Transactional(readOnly = true)
 public class AuthService {

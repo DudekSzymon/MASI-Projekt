@@ -10,10 +10,6 @@ import pl.psk.czaspracy.model.Uzytkownik;
 import pl.psk.czaspracy.repository.DzialRepository;
 import pl.psk.czaspracy.repository.UzytkownikRepository;
 
-/**
- * Przykladowe konta w profilu "dev" (baza H2 tworzona od nowa przy kazdym starcie).
- * Hasla sa szyfrowane przez PasswordEncoder (BCrypt).
- */
 @Component
 @Profile("dev")
 public class DaneTestowe implements CommandLineRunner {

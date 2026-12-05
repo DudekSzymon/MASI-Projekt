@@ -24,7 +24,6 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-/** Logika rejestrowania czasu pracy (UC02 do UC05). */
 @Service
 @Transactional
 public class SesjaPracyService {
@@ -39,7 +38,7 @@ public class SesjaPracyService {
         this.zegar = zegar;
     }
 
-    /** UC02. Pracownik nie moze miec dwoch rozpoczetych prac naraz. */
+    /** Pracownik nie moze miec dwoch rozpoczetych prac naraz. */
     public SesjaDto rozpocznijPrace(Long uzytkownikId) {
         Uzytkownik uzytkownik = pobierzAktywnego(uzytkownikId);
         if (sesje.findByUzytkownikAndZakonczenieIsNull(uzytkownik).isPresent()) {
@@ -49,21 +48,19 @@ public class SesjaPracyService {
         return SesjaDto.z(sesja);
     }
 
-    /** UC03, rozpoczecie przerwy. */
     public SesjaDto rozpocznijPrzerwe(Long uzytkownikId) {
         SesjaPracy sesja = trwajacaSesja(uzytkownikId);
         wykonaj(() -> sesja.rozpocznijPrzerwe(teraz()));
         return SesjaDto.z(sesja);
     }
 
-    /** UC03, zakonczenie przerwy. */
     public SesjaDto zakonczPrzerwe(Long uzytkownikId) {
         SesjaPracy sesja = trwajacaSesja(uzytkownikId);
         wykonaj(() -> sesja.zakonczPrzerwe(teraz()));
         return SesjaDto.z(sesja);
     }
 
-    /** UC04. Trwajaca przerwa konczy sie razem z praca. */
+    /** Trwajaca przerwa konczy sie razem z praca. */
     public SesjaDto zakonczPrace(Long uzytkownikId) {
         SesjaPracy sesja = trwajacaSesja(uzytkownikId);
         sesja.zakoncz(teraz());
@@ -82,7 +79,6 @@ public class SesjaPracyService {
         return new StatusPracyDto(przerwa ? StanPracy.PRZERWA : StanPracy.W_PRACY, SesjaDto.z(sesja));
     }
 
-    /** UC05. Czas pracy z kazdego dnia miesiaca, nadgodziny liczone ponad dzienna norme. */
     @Transactional(readOnly = true)
     public PodsumowanieMiesiacaDto podsumowanieMiesiaca(Long uzytkownikId, int rok, int miesiac) {
         Uzytkownik uzytkownik = pobierz(uzytkownikId);

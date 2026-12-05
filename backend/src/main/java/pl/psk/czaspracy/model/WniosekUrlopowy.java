@@ -30,12 +30,11 @@ public class WniosekUrlopowy {
 
     private String komentarz;
 
-    /** Asocjacja "sklada". */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "pracownik_id")
     private Uzytkownik pracownik;
 
-    /** Asocjacja "rozpatruje". Puste, dopoki wniosek czeka na decyzje. */
+    /** Puste, dopoki wniosek czeka na decyzje. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "rozpatrujacy_id")
     private Uzytkownik rozpatrujacy;

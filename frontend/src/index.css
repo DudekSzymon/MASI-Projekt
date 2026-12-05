@@ -1,7 +1,3 @@
-/* Wyglad aplikacji: minimalizm. Duzo miejsca, duze naglowki wielkimi literami,
-   bez ramek i cieni, tylko cienkie linie. Pismo Inter z cyframi o rownej szerokosci.
-   Kolory tylko dla stanu pracy i bledow. */
-
 :root {
   --tlo: #f1f1ef;
   --powierzchnia: #f8f8f6;

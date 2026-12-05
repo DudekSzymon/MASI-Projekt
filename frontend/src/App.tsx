@@ -9,7 +9,7 @@ import { useAktualnyUzytkownik } from './uzytkownik/kontekst'
 
 const NAZWY_ROL = { PRACOWNIK: 'pracownik', KIEROWNIK: 'kierownik', ADMINISTRATOR: 'administrator' } as const
 
-/** Biezaca godzina w naglowku, odswiezana co sekunde (tylko do wyswietlania, czas pracy zapisuje serwer). */
+/** Tylko do wyswietlania. Czas pracy zapisuje serwer. */
 function Zegar() {
   const [teraz, setTeraz] = useState(() => new Date())
 

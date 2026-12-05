@@ -8,7 +8,6 @@ import pl.psk.czaspracy.service.CzasPracyDzialuService;
 import java.time.LocalDate;
 import java.util.List;
 
-/** REST API podgladu czasu pracy dzialu przez kierownika (UC07). */
 @RestController
 @RequestMapping("/api/kierownik")
 public class KierownikController {
@@ -21,7 +20,6 @@ public class KierownikController {
         this.aktualny = aktualny;
     }
 
-    /** Pracownicy dzialow kierownika: biezacy stan oraz godziny i nadgodziny z miesiaca. */
     @GetMapping("/czas-pracy")
     public List<CzasPracyDzialuDto> czasPracyDzialu(@RequestParam(required = false) Integer rok,
                                                     @RequestParam(required = false) Integer miesiac) {
@@ -30,7 +28,6 @@ public class KierownikController {
                 rok != null ? rok : dzis.getYear(), miesiac != null ? miesiac : dzis.getMonthValue());
     }
 
-    /** Czas pracy jednego pracownika z dzialu, z podzialem na dni. */
     @GetMapping("/pracownicy/{pracownikId}/czas-pracy")
     public PodsumowanieMiesiacaDto czasPracyPracownika(@PathVariable Long pracownikId,
                                                        @RequestParam(required = false) Integer rok,

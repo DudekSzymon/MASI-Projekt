@@ -14,7 +14,7 @@ import pl.psk.czaspracy.repository.UzytkownikRepository;
 import java.util.Comparator;
 import java.util.List;
 
-/** Podglad czasu pracy dzialu przez kierownika (UC07). Kierownik widzi tylko swoje dzialy. */
+/** Kierownik widzi tylko pracownikow swoich dzialow. */
 @Service
 @Transactional(readOnly = true)
 public class CzasPracyDzialuService {
@@ -32,7 +32,6 @@ public class CzasPracyDzialuService {
         this.sesje = sesje;
     }
 
-    /** Lista pracownikow kazdego dzialu kierownika z ich biezacym stanem i sumami z miesiaca. */
     public List<CzasPracyDzialuDto> czasPracyDzialow(Long kierownikId, int rok, int miesiac) {
         Uzytkownik kierownik = uprawnienia.wymagajRoli(kierownikId, Rola.KIEROWNIK);
         List<Dzial> mojeDzialy = dzialy.findByKierownik(kierownik);
@@ -53,7 +52,6 @@ public class CzasPracyDzialuService {
         }).toList();
     }
 
-    /** Szczegoly czasu pracy jednego pracownika. Tylko dla pracownikow z dzialu kierownika. */
     public PodsumowanieMiesiacaDto czasPracyPracownika(Long kierownikId, Long pracownikId, int rok, int miesiac) {
         Uzytkownik kierownik = uprawnienia.wymagajRoli(kierownikId, Rola.KIEROWNIK);
         Uzytkownik pracownik = uzytkownicy.findById(pracownikId)

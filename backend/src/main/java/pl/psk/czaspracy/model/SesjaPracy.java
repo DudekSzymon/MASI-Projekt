@@ -31,7 +31,6 @@ public class SesjaPracy {
     @JoinColumn(name = "uzytkownik_id")
     private Uzytkownik uzytkownik;
 
-    /** Kompozycja: przerwy istnieja tylko razem z sesja. */
     @OneToMany(mappedBy = "sesja", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("rozpoczecie")
     private List<Przerwa> przerwy = new ArrayList<>();
@@ -94,7 +93,6 @@ public class SesjaPracy {
         this.zakonczenie = noweZakonczenie;
     }
 
-    /** Czy ta sesja naklada sie w czasie na podany przedzial. */
     public boolean nakladaSieNa(LocalDateTime od, LocalDateTime doCzasu) {
         LocalDateTime koniec = zakonczenie != null ? zakonczenie : LocalDateTime.MAX;
         return rozpoczecie.isBefore(doCzasu) && koniec.isAfter(od);
@@ -109,7 +107,6 @@ public class SesjaPracy {
         return Duration.between(rozpoczecie, koniec).minus(przerwyRazem);
     }
 
-    /** Czas pracy ponad dzienna norme (w godzinach). */
     public Duration nadgodziny(int normaGodzin) {
         Duration ponadNorme = czasPracy().minusHours(normaGodzin);
         return ponadNorme.isNegative() ? Duration.ZERO : ponadNorme;

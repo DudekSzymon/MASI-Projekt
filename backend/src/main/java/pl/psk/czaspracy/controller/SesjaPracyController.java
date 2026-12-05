@@ -8,7 +8,6 @@ import pl.psk.czaspracy.service.SesjaPracyService;
 
 import java.time.LocalDate;
 
-/** REST API rejestrowania czasu pracy zalogowanego pracownika. */
 @RestController
 @RequestMapping("/api/sesje")
 public class SesjaPracyController {
@@ -46,7 +45,7 @@ public class SesjaPracyController {
         return serwis.status(aktualny.id());
     }
 
-    /** Czas pracy z miesiaca. Bez parametrow zwraca biezacy miesiac. */
+    /** Bez parametrow zwraca biezacy miesiac. */
     @GetMapping("/moje")
     public PodsumowanieMiesiacaDto mojCzasPracy(@RequestParam(required = false) Integer rok,
                                                 @RequestParam(required = false) Integer miesiac) {

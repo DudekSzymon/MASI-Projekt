@@ -8,7 +8,6 @@ import pl.psk.czaspracy.repository.UzytkownikRepository;
 
 import java.util.Arrays;
 
-/** Sprawdzanie roli uzytkownika wykonujacego operacje. Uprawnienia zawsze sprawdza serwer. */
 @Service
 @Transactional(readOnly = true)
 public class UprawnieniaService {
@@ -19,7 +18,7 @@ public class UprawnieniaService {
         this.uzytkownicy = uzytkownicy;
     }
 
-    /** Zwraca uzytkownika, jesli jest aktywny i ma jedna z podanych rol. W przeciwnym razie HTTP 403. */
+    /** Konto zablokowane albo brak jednej z podanych rol konczy sie odpowiedzia 403. */
     public Uzytkownik wymagajRoli(Long uzytkownikId, Rola... role) {
         Uzytkownik u = uzytkownicy.findById(uzytkownikId)
                 .orElseThrow(() -> new NieZnalezionoException("Nie ma użytkownika o id " + uzytkownikId));

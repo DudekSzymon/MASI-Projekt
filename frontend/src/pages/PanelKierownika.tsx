@@ -9,7 +9,6 @@ const OPIS_STANU = {
   PRZERWA: 'Przerwa',
 } as const
 
-/** Panel kierownika: podglad czasu pracy pracownikow dzialu i szczegolow miesiaca (UC07). */
 export default function PanelKierownika() {
   const dzis = new Date()
   const [okres, setOkres] = useState({ rok: dzis.getFullYear(), miesiac: dzis.getMonth() + 1 })

@@ -11,6 +11,5 @@ public interface DzialRepository extends JpaRepository<Dzial, Long> {
 
     Optional<Dzial> findByNazwaIgnoreCase(String nazwa);
 
-    /** Dzialy, ktorymi kieruje dany uzytkownik. */
     List<Dzial> findByKierownik(Uzytkownik kierownik);
 }

@@ -3,7 +3,6 @@ package pl.psk.czaspracy.dto;
 import pl.psk.czaspracy.model.Dzial;
 import pl.psk.czaspracy.model.Uzytkownik;
 
-/** Dane dzialu zwracane przez API. */
 public record DzialDto(
         Long id,
         String nazwa,

@@ -1,4 +1,3 @@
-// Wspolna funkcja do wywolan REST API backendu z tokenem JWT (naglowek Authorization).
 
 const KLUCZ_TOKENU = 'jwtToken'
 
@@ -25,7 +24,7 @@ export function ustawToken(token: string | null): void {
       localStorage.removeItem(KLUCZ_TOKENU)
     }
   } catch {
-    // brak dostepu do localStorage (np. tryb prywatny) - sesja dziala do odswiezenia strony
+    // tryb prywatny bez localStorage: token zyje do odswiezenia strony
   }
 }
 

@@ -4,7 +4,6 @@ import pl.psk.czaspracy.dto.StatusPracyDto.StanPracy;
 
 import java.util.List;
 
-/** Czas pracy pracownikow jednego dzialu w wybranym miesiacu (UC07). */
 public record CzasPracyDzialuDto(
         Long dzialId,
         String dzialNazwa,

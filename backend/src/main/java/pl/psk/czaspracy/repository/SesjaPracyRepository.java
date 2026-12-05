@@ -10,7 +10,6 @@ import java.util.Optional;
 
 public interface SesjaPracyRepository extends JpaRepository<SesjaPracy, Long> {
 
-    /** Trwajaca sesja uzytkownika (bez zakonczenia). */
     Optional<SesjaPracy> findByUzytkownikAndZakonczenieIsNull(Uzytkownik uzytkownik);
 
     List<SesjaPracy> findByUzytkownikAndRozpoczecieBetweenOrderByRozpoczecie(

@@ -59,3 +59,27 @@ export interface PodsumowanieMiesiacaDto {
   sumaMinut: number
   sumaNadgodzinMinut: number
 }
+
+export interface PracownikCzasDto {
+  id: number
+  imie: string
+  nazwisko: string
+  stan: StanPracy
+  sumaMinut: number
+  sumaNadgodzinMinut: number
+}
+
+export interface CzasPracyDzialuDto {
+  dzialId: number
+  dzialNazwa: string
+  rok: number
+  miesiac: number
+  pracownicy: PracownikCzasDto[]
+}
+
+export interface DzialDto {
+  id: number
+  nazwa: string
+  kierownikId: number | null
+  kierownikImieNazwisko: string | null
+}

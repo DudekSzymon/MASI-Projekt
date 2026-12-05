@@ -1,216 +1,780 @@
+/* Wyglad aplikacji: minimalizm. Duzo miejsca, duze naglowki wielkimi literami,
+   bez ramek i cieni, tylko cienkie linie. Pismo Inter z cyframi o rownej szerokosci.
+   Kolory tylko dla stanu pracy i bledow. */
+
 :root {
-  font-family: system-ui, "Segoe UI", Arial, sans-serif;
-  color: #1f2933;
-  background: #f5f7fa;
-  --niebieski: #1d4e89;
-  --zielony: #0b6e4f;
-  --pomaranczowy: #b45309;
-  --czerwony: #b42318;
-  --ramka: #d8dee6;
+  --tlo: #f1f1ef;
+  --powierzchnia: #f8f8f6;
+  --tusz: #161616;
+  --szary: #7a7a76;
+  --linia: #d6d6d2;
+  --linia-mocna: #161616;
+  --zaznaczenie: #e6e6e2;
+
+  --praca: #1f6b4f;
+  --przerwa: #a0620c;
+  --stop: #a3321f;
+
+  --pismo: "Inter", "Segoe UI", system-ui, sans-serif;
+  --margines: 48px;
+
+  font-family: var(--pismo);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--tusz);
+  background: var(--tlo);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum", "cv11";
+  color-scheme: light;
+  /* kolor natywnych kontrolek (kalendarz w polach daty, pola liczbowe) zamiast niebieskiego */
+  accent-color: var(--tusz);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  background: var(--tlo);
+}
+
+::selection {
+  background: var(--tusz);
+  color: var(--tlo);
 }
 
 h1 {
-  font-size: 1.6rem;
-  margin: 0 0 16px;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  margin: 0 0 48px;
 }
 
 h2 {
-  font-size: 1.2rem;
-  margin: 0;
-  text-transform: capitalize;
-}
-
-/* naglowek strony */
-.naglowek {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  align-items: center;
-  padding: 12px 20px;
-  background: var(--niebieski);
-  color: #fff;
-}
-
-.naglowek nav {
-  display: flex;
-  gap: 14px;
-  flex: 1;
-}
-
-.naglowek a {
-  color: #dbe7f5;
-  text-decoration: none;
-}
-
-.naglowek a.active {
-  color: #fff;
+  font-size: 1.5rem;
   font-weight: 600;
-  text-decoration: underline;
+  letter-spacing: -0.03em;
+  margin: 0;
 }
 
-.wybor-uzytkownika {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: 0.9rem;
+h2::first-letter {
+  text-transform: uppercase;
 }
 
-.wybor-uzytkownika select {
-  padding: 4px 6px;
-  border-radius: 4px;
-  border: none;
-}
-
-.tresc {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px 16px;
-}
-
-/* karty i status pracy */
-.karta {
-  background: #fff;
-  border: 1px solid var(--ramka);
-  border-radius: 8px;
-  padding: 16px;
-}
-
-.status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-  justify-content: space-between;
-  border-left: 6px solid #9aa5b1;
-}
-
-.status-w_pracy { border-left-color: var(--zielony); }
-.status-przerwa { border-left-color: var(--pomaranczowy); }
-
-.status-etykieta {
-  font-size: 1.4rem;
-  font-weight: 700;
-}
-
-.status-w_pracy .status-etykieta { color: var(--zielony); }
-.status-przerwa .status-etykieta { color: var(--pomaranczowy); }
-
-.status-opis {
-  color: #52606d;
-  margin-top: 4px;
-}
-
-.przyciski {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+a {
+  color: var(--tusz);
+  text-underline-offset: 3px;
 }
 
 button {
   font: inherit;
+  color: inherit;
   cursor: pointer;
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.4;
   cursor: wait;
 }
 
-button.duzy {
-  min-width: 180px;
-  padding: 14px 22px;
-  font-size: 1.1rem;
+:focus-visible {
+  outline: 2px solid var(--tusz);
+  outline-offset: 2px;
+}
+
+/* maly napis wielkimi literami: nawigacja, etykiety, naglowki kolumn */
+.naglowek nav a,
+.uzytkownik-panel,
+.zegar,
+.zakladka,
+.tabela th,
+.pole,
+.podsumowanie span,
+.status-etykieta,
+.data-dzis,
+.stan-serwera {
+  font-size: 0.75rem;
   font-weight: 600;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
-button.start { background: var(--zielony); }
-button.przerwa { background: var(--pomaranczowy); }
-button.stop { background: var(--czerwony); }
-
-/* miesiac */
-.naglowek-sekcji {
+/* ------------------------------------------------------------------ naglowek strony */
+.naglowek {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  margin: 28px 0 12px;
+  gap: 12px 40px;
+  padding: 24px var(--margines);
 }
 
-.nawigacja-miesiaca button {
-  width: 36px;
-  height: 32px;
-  margin-left: 6px;
-  border: 1px solid var(--ramka);
-  background: #fff;
-  border-radius: 6px;
-  font-size: 1.2rem;
+.znak {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  margin-right: auto;
 }
 
-.podsumowanie {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
+.naglowek nav {
+  display: flex;
+  gap: 40px;
 }
 
-.podsumowanie span {
-  display: block;
-  color: #52606d;
-  font-size: 0.9rem;
+.naglowek nav a {
+  color: var(--szary);
+  text-decoration: none;
 }
 
-.podsumowanie strong {
-  font-size: 1.3rem;
+.naglowek nav a:hover,
+.naglowek nav a.active {
+  color: var(--tusz);
 }
 
-.tabela-przewijana {
-  overflow-x: auto;
-  max-width: 100%;
+.zegar {
+  color: var(--szary);
+  white-space: nowrap;
+}
+
+.zegar strong {
+  color: var(--tusz);
+  font-weight: 600;
+}
+
+.uzytkownik-panel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.uzytkownik-panel a {
+  text-decoration: none;
+}
+
+.rola {
+  color: var(--szary);
+}
+
+.przycisk-wyloguj {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--szary);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.przycisk-wyloguj:hover {
+  color: var(--tusz);
+}
+
+/* ------------------------------------------------------------------ tresc */
+.tresc {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 56px var(--margines) 96px;
 }
 
 .tresc > section {
   min-width: 0;
 }
 
+.tytul-strony {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-bottom: 48px;
+}
+
+.tytul-strony h1 {
+  margin: 0;
+}
+
+.data-dzis {
+  color: var(--szary);
+  padding-bottom: 6px;
+}
+
+/* karta = sekcja oddzielona linia, bez tla i ramki */
+.karta {
+  border-top: 1px solid var(--linia-mocna);
+  padding: 24px 0;
+}
+
+/* ------------------------------------------------------------------ stan pracy */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 48px;
+  padding: 28px 0 32px;
+  border-bottom: 1px solid var(--linia);
+}
+
+.status-etykieta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--szary);
+}
+
+.status-etykieta::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-w_pracy .status-etykieta { color: var(--praca); }
+.status-przerwa .status-etykieta { color: var(--przerwa); }
+
+.licznik {
+  font-size: clamp(5rem, 13vw, 10rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  margin: 16px 0 12px -0.04em;
+}
+
+.status-poza_praca .licznik {
+  color: var(--linia);
+}
+
+.status-opis {
+  color: var(--szary);
+  font-size: 1.05rem;
+}
+
+.przyciski {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button.duzy {
+  min-width: 180px;
+  padding: 16px 24px;
+  font-weight: 600;
+  border: 1px solid var(--tusz);
+  border-radius: 0;
+  background: transparent;
+  color: var(--tusz);
+}
+
+button.duzy:hover:not(:disabled) {
+  background: var(--tusz);
+  color: var(--tlo);
+}
+
+button.start {
+  background: var(--tusz);
+  color: var(--tlo);
+}
+
+button.stop {
+  border-color: var(--stop);
+  color: var(--stop);
+}
+
+button.stop:hover:not(:disabled) {
+  background: var(--stop);
+  color: var(--tlo);
+}
+
+/* ------------------------------------------------------------------ miesiac i podsumowanie */
+.naglowek-sekcji {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 72px 0 20px;
+}
+
+.nawigacja-miesiaca {
+  display: flex;
+  gap: 4px;
+}
+
+.nawigacja-miesiaca button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--linia);
+  border-radius: 50%;
+  background: transparent;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.nawigacja-miesiaca button:hover {
+  border-color: var(--tusz);
+}
+
+.podsumowanie {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 40px;
+  border-top: 1px solid var(--linia-mocna);
+}
+
+.podsumowanie .karta {
+  border-top: none;
+  padding: 20px 24px 20px 0;
+}
+
+.podsumowanie span {
+  display: block;
+  color: var(--szary);
+}
+
+.podsumowanie strong {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(1.75rem, 3.5vw, 3rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ------------------------------------------------------------------ tabele */
+.tabela-przewijana {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
 .tabela {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
-  border: 1px solid var(--ramka);
 }
 
 .tabela th,
 .tabela td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--ramka);
+  padding: 16px 24px 16px 0;
+  border-bottom: 1px solid var(--linia);
   text-align: left;
   white-space: nowrap;
 }
 
 .tabela th {
-  background: #eef2f7;
+  padding-top: 0;
+  color: var(--szary);
+  border-bottom-color: var(--linia-mocna);
+}
+
+.tabela td:first-child {
   font-weight: 600;
 }
 
+.tabela tbody tr {
+  transition: background 0.15s;
+}
+
+.tabela tbody tr:hover {
+  background: var(--powierzchnia);
+}
+
 .nadgodziny {
-  color: var(--pomaranczowy);
+  color: var(--przerwa);
   font-weight: 600;
 }
 
 .pusto {
-  color: #52606d;
+  color: var(--szary);
+  padding: 20px 0;
+  border-top: 1px solid var(--linia);
 }
 
-/* waskie ekrany (telefon) */
+.wiersz-klikalny {
+  cursor: pointer;
+}
+
+.tabela tbody tr.wiersz-wybrany,
+.tabela tbody tr.wiersz-wybrany:hover {
+  background: var(--zaznaczenie);
+}
+
+/* ------------------------------------------------------------------ znaczniki stanu */
+.znacznik {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.znacznik::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.znacznik-poza_praca { color: var(--szary); }
+.znacznik-w_pracy,
+.znacznik-aktywny { color: var(--praca); }
+.znacznik-przerwa { color: var(--przerwa); }
+.znacznik-zablokowany { color: var(--stop); }
+
+/* ------------------------------------------------------------------ komunikaty */
+.ok,
+.komunikat-sukces {
+  color: var(--praca);
+}
+
+.blad {
+  color: var(--stop);
+  border-left: 2px solid var(--stop);
+  padding: 4px 0 4px 12px;
+  margin: 16px 0;
+}
+
+/* ------------------------------------------------------------------ zakladki */
+.zakladki {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  margin-bottom: 48px;
+}
+
+.zakladka {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--szary);
+}
+
+.zakladka:hover,
+.zakladka.aktywna {
+  color: var(--tusz);
+}
+
+.zakladka.aktywna::before {
+  content: "● ";
+}
+
+/* ------------------------------------------------------------------ formularze */
+/* etykieta pola moze byc tekstem albo elementem span, wyglada tak samo */
+.pole {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--szary);
+}
+
+.pole input,
+.pole select {
+  width: 100%;
+  height: 44px;
+  padding: 0 2px;
+  font-family: var(--pismo);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--tusz);
+  border: none;
+  border-bottom: 1px solid var(--linia);
+  border-radius: 0;
+  background: transparent;
+}
+
+.pole input:focus,
+.pole select:focus {
+  outline: none;
+  border-bottom-color: var(--tusz);
+}
+
+/* Lista wyboru w stylu strony zamiast niebieskiej listy systemu (Edge i Chrome od wersji 135).
+   Starsze przegladarki pokaza zwykla liste systemowa. */
+@supports (appearance: base-select) {
+  .pole select,
+  .pole select::picker(select) {
+    appearance: base-select;
+  }
+
+  .pole select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .pole select::picker-icon {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid var(--szary);
+    border-bottom: 1.5px solid var(--szary);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 0.15s;
+  }
+
+  .pole select:open::picker-icon {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  .pole select:open {
+    border-bottom-color: var(--tusz);
+  }
+
+  .pole select::picker(select) {
+    margin-top: 6px;
+    padding: 6px 0;
+    border: 1px solid var(--tusz);
+    border-radius: 0;
+    background: var(--tlo);
+    box-shadow: 0 12px 28px rgba(22, 22, 22, 0.08);
+  }
+
+  .pole select option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    font-family: var(--pismo);
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--tusz);
+    background: none;
+  }
+
+  .pole select option:hover,
+  .pole select option:focus-visible {
+    background: var(--zaznaczenie);
+    outline: none;
+  }
+
+  .pole select option:checked {
+    font-weight: 600;
+  }
+
+  .pole select option::checkmark {
+    content: "";
+    order: -1;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--tusz);
+  }
+
+  .pole select option:not(:checked)::checkmark {
+    visibility: hidden;
+  }
+}
+
+.formularz-karta {
+  margin-bottom: 48px;
+}
+
+.formularz-karta h3 {
+  margin: 0 0 24px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.formularz-siatka {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px 32px;
+  margin-bottom: 32px;
+}
+
+.filtry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-end;
+  margin-bottom: 8px;
+}
+
+.filtry .pole {
+  min-width: 320px;
+}
+
+.akcje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ------------------------------------------------------------------ przyciski */
+.przycisk-glowny,
+.przycisk-drugi,
+.przycisk-maly {
+  border-radius: 0;
+  font-weight: 600;
+}
+
+.przycisk-glowny {
+  padding: 14px 24px;
+  color: var(--tlo);
+  background: var(--tusz);
+  border: 1px solid var(--tusz);
+}
+
+.przycisk-glowny:hover:not(:disabled) {
+  background: #000;
+}
+
+a.przycisk-glowny {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.przycisk-drugi {
+  padding: 14px 24px;
+  border: 1px solid var(--tusz);
+  background: transparent;
+}
+
+.przycisk-maly {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--tusz);
+  border-bottom: 1px solid transparent;
+}
+
+.przycisk-maly + .przycisk-maly {
+  margin-left: 12px;
+}
+
+.przycisk-drugi:hover {
+  background: var(--tusz);
+  color: var(--tlo);
+}
+
+.przycisk-maly:hover {
+  border-bottom-color: currentColor;
+}
+
+.przycisk-zielony {
+  color: var(--praca);
+}
+
+.przycisk-niebezpieczny {
+  color: var(--stop);
+}
+
+/* ------------------------------------------------------------------ logowanie */
+.logowanie-sekcja {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 32px 96px;
+  align-items: start;
+}
+
+.logowanie-sekcja > h1 {
+  grid-column: 1;
+  margin-bottom: 0;
+}
+
+.logowanie-opis {
+  grid-column: 1;
+  color: var(--szary);
+  font-size: 1.15rem;
+  max-width: 420px;
+  margin: 0;
+}
+
+.formularz-logowania {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.formularz-logowania .przycisk-glowny {
+  margin-top: 8px;
+}
+
+/* ------------------------------------------------------------------ strona startowa */
+.start-wstep {
+  max-width: 560px;
+  font-size: 1.4rem;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  margin: -16px 0 40px;
+}
+
+.stan-serwera {
+  color: var(--szary);
+  margin-top: 96px;
+  padding-top: 20px;
+  border-top: 1px solid var(--linia);
+}
+
+.szczegoly-sekcja {
+  margin-top: 8px;
+}
+
+.szczegoly-sekcja .naglowek-sekcji {
+  margin-top: 48px;
+}
+
+/* ------------------------------------------------------------------ srednie i waskie ekrany */
+@media (max-width: 900px) {
+  :root {
+    --margines: 24px;
+  }
+
+  .naglowek {
+    gap: 12px 24px;
+  }
+
+  .naglowek nav {
+    order: 3;
+    flex-basis: 100%;
+    gap: 24px;
+  }
+
+  .zegar {
+    display: none;
+  }
+
+  .logowanie-sekcja {
+    grid-template-columns: 1fr;
+  }
+
+  .formularz-logowania {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
 @media (max-width: 640px) {
+  :root {
+    --margines: 16px;
+  }
+
+  .uzytkownik-panel .rola {
+    display: none;
+  }
+
   .tresc {
-    padding: 16px 12px;
+    padding-top: 32px;
+  }
+
+  h1 {
+    margin-bottom: 32px;
   }
 
   .status {
@@ -221,226 +785,27 @@ button.stop { background: var(--czerwony); }
   .przyciski button.duzy {
     flex: 1 1 0;
     min-width: 0;
-    padding: 14px 10px;
+    padding: 15px 8px;
   }
 
-  .podsumowanie {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .naglowek-sekcji {
+    margin-top: 48px;
   }
 
-  .wybor-uzytkownika select {
-    max-width: 100%;
+  .podsumowanie .karta {
+    padding-right: 10px;
   }
-}
 
-.ok {
-  color: var(--zielony);
-}
+  .podsumowanie span {
+    font-size: 0.65rem;
+  }
 
-.blad {
-  color: var(--czerwony);
-  font-weight: 600;
-}
+  .podsumowanie strong {
+    font-size: 1.4rem;
+  }
 
-/* logowanie i wylogowanie */
-.uzytkownik-panel {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  font-size: 0.9rem;
-}
-
-.przycisk-wyloguj {
-  padding: 5px 10px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  background: transparent;
-  color: #fff;
-}
-
-.przycisk-wyloguj:hover {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-.logowanie-sekcja {
-  max-width: 420px;
-  margin: 24px auto 0;
-}
-
-.formularz-logowania {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.pole {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-weight: 500;
-}
-
-.pole input,
-.pole select {
-  padding: 10px 12px;
-  font: inherit;
-  border: 1px solid var(--ramka);
-  border-radius: 6px;
-  background: #fff;
-}
-
-.przycisk-glowny {
-  padding: 12px 18px;
-  font-weight: 600;
-  color: #fff;
-  background: var(--niebieski);
-  border: none;
-  border-radius: 6px;
-}
-
-/* zakladki, znaczniki stanu i formularze w panelach kierownika oraz administratora */
-.zakladki {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--ramka);
-  padding-bottom: 10px;
-}
-
-.zakladka {
-  padding: 8px 14px;
-  border: 1px solid var(--ramka);
-  border-radius: 6px;
-  background: #fff;
-  color: #1f2933;
-  font-weight: 500;
-}
-
-.zakladka.aktywna {
-  background: var(--niebieski);
-  border-color: var(--niebieski);
-  color: #fff;
-}
-
-.znacznik {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.znacznik-poza_praca {
-  background: #eef2f7;
-  color: #52606d;
-}
-
-.znacznik-w_pracy,
-.znacznik-aktywny {
-  background: #e6f4ef;
-  color: var(--zielony);
-}
-
-.znacznik-przerwa {
-  background: #fef3e6;
-  color: var(--pomaranczowy);
-}
-
-.znacznik-zablokowany {
-  background: #fdecec;
-  color: var(--czerwony);
-}
-
-.wiersz-klikalny {
-  cursor: pointer;
-}
-
-.wiersz-klikalny:hover {
-  background: #f8fafc;
-}
-
-.wiersz-wybrany {
-  background: #e8f0fa;
-}
-
-.wiersz-wybrany:hover {
-  background: #dce8f8;
-}
-
-.szczegoly-sekcja {
-  margin-top: 24px;
-}
-
-.formularz-karta {
-  margin-bottom: 20px;
-}
-
-.formularz-karta h3 {
-  margin: 0 0 12px;
-  font-size: 1.05rem;
-}
-
-.formularz-siatka {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.akcje {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.przycisk-maly {
-  padding: 6px 10px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  border-radius: 6px;
-  border: 1px solid var(--ramka);
-  background: #fff;
-  color: #1f2933;
-}
-
-.przycisk-maly:hover {
-  background: #eef2f7;
-}
-
-.przycisk-drugi {
-  padding: 10px 16px;
-  font-weight: 500;
-  border-radius: 6px;
-  border: 1px solid var(--ramka);
-  background: #fff;
-  color: #1f2933;
-}
-
-.przycisk-zielony {
-  border-color: var(--zielony);
-  color: var(--zielony);
-}
-
-.przycisk-niebezpieczny {
-  border-color: var(--czerwony);
-  color: var(--czerwony);
-}
-
-.filtry {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: flex-end;
-  margin-bottom: 16px;
-}
-
-.filtry .pole {
-  min-width: 240px;
-}
-
-.komunikat-sukces {
-  color: var(--zielony);
-  font-weight: 600;
+  .filtry .pole {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
 }

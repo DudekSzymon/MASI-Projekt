@@ -4,6 +4,11 @@ Historia zmian projektu „System rejestracji czasu pracy”. Najnowsze zmiany n
 
 ## [W trakcie] – KM2
 
+### Panele kierownika i administratora w React (Bartosz Fijołek, 2026-12-05)
+- `PanelKierownika` (UC07): podgląd czasu pracy pracowników działu z aktualnym stanem, sumami czasu i nadgodzin, przełączaniem miesięcy oraz widokiem szczegółowym dni po kliknięciu pracownika.
+- `PanelAdministratora` (UC10–UC12): zarządzanie kontami użytkowników (dodawanie, edycja, blokowanie/odblokowanie), działami (dodawanie, edycja, przypisywanie pracowników) oraz poprawa i dodawanie brakujących wpisów czasu pracy.
+- Dopisane brakujące typy DTO (`CzasPracyDzialuDto`, `PracownikCzasDto`, `DzialDto`) w `typy.ts` oraz style zakładek, znaczników stanu i formularzy w `index.css`.
+
 ### Logowanie i uprawnienia (Bartłomiej Łukasiewicz, 2026-12-04)
 - Spring Security i tokeny JWT (`JwtService`, `JwtFilter`, `SecurityConfig`), szyfrowanie haseł przez `PasswordEncoder` (BCrypt).
 - Endpoint `POST /api/auth/login` (`AuthController`, `AuthService`) z blokadą logowania dla zablokowanych kont.

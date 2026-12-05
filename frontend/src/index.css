@@ -241,3 +241,57 @@ button.stop { background: var(--czerwony); }
   color: var(--czerwony);
   font-weight: 600;
 }
+
+/* logowanie i wylogowanie */
+.uzytkownik-panel {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.przycisk-wyloguj {
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: transparent;
+  color: #fff;
+}
+
+.przycisk-wyloguj:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.logowanie-sekcja {
+  max-width: 420px;
+  margin: 24px auto 0;
+}
+
+.formularz-logowania {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pole {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.pole input {
+  padding: 10px 12px;
+  font: inherit;
+  border: 1px solid var(--ramka);
+  border-radius: 6px;
+}
+
+.przycisk-glowny {
+  padding: 12px 18px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--niebieski);
+  border: none;
+  border-radius: 6px;
+}

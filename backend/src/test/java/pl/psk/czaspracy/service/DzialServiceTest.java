@@ -21,26 +21,32 @@ class DzialServiceTest {
 
     private final DzialRepository dzialy = mock(DzialRepository.class);
     private final UzytkownikRepository uzytkownicy = mock(UzytkownikRepository.class);
-    private final DzialService serwis = new DzialService(dzialy, uzytkownicy);
+    private final UprawnieniaService uprawnienia = new UprawnieniaService(uzytkownicy);
+    private final DzialService serwis = new DzialService(dzialy, uzytkownicy, uprawnienia);
 
+    private Uzytkownik admin;
     private Uzytkownik kierownik;
     private Uzytkownik pracownik;
 
     @BeforeEach
     void przygotuj() {
+        admin = new Uzytkownik("Adam", "Admin", "a@firma.pl", "x", Rola.ADMINISTRATOR);
+        admin.setId(99L);
         kierownik = new Uzytkownik("Katarzyna", "Kierownik", "k@firma.pl", "x", Rola.KIEROWNIK);
         kierownik.setId(1L);
         pracownik = new Uzytkownik("Paweł", "Pracownik", "p@firma.pl", "x", Rola.PRACOWNIK);
         pracownik.setId(2L);
+        when(uzytkownicy.findById(99L)).thenReturn(Optional.of(admin));
+        when(uzytkownicy.findById(1L)).thenReturn(Optional.of(kierownik));
+        when(uzytkownicy.findById(2L)).thenReturn(Optional.of(pracownik));
         when(dzialy.save(any(Dzial.class))).thenAnswer(wywolanie -> wywolanie.getArgument(0));
     }
 
     @Test
     void tworzyDzialZPrzypisanymKierownikiem() {
         when(dzialy.findByNazwaIgnoreCase("Dział HR")).thenReturn(Optional.empty());
-        when(uzytkownicy.findById(1L)).thenReturn(Optional.of(kierownik));
 
-        DzialDto wynik = serwis.utworzDzial(new ZapiszDzialRequest("Dział HR", 1L));
+        DzialDto wynik = serwis.utworzDzial(99L, new ZapiszDzialRequest("Dział HR", 1L));
 
         assertThat(wynik.nazwa()).isEqualTo("Dział HR");
         assertThat(wynik.kierownikId()).isEqualTo(1L);
@@ -53,7 +59,7 @@ class DzialServiceTest {
     void nieMoznaUtworzycDwochDzialowOTejSamejNazwie() {
         when(dzialy.findByNazwaIgnoreCase("Dział IT")).thenReturn(Optional.of(new Dzial("Dział IT")));
 
-        assertThatThrownBy(() -> serwis.utworzDzial(new ZapiszDzialRequest("Dział IT", null)))
+        assertThatThrownBy(() -> serwis.utworzDzial(99L, new ZapiszDzialRequest("Dział IT", null)))
                 .isInstanceOf(BladBiznesowyException.class);
         verify(dzialy, never()).save(any());
     }
@@ -61,9 +67,8 @@ class DzialServiceTest {
     @Test
     void kierownikiemDzialuNieMozeBycZwyklyPracownik() {
         when(dzialy.findByNazwaIgnoreCase("Dział Sprzedaży")).thenReturn(Optional.empty());
-        when(uzytkownicy.findById(2L)).thenReturn(Optional.of(pracownik));
 
-        assertThatThrownBy(() -> serwis.utworzDzial(new ZapiszDzialRequest("Dział Sprzedaży", 2L)))
+        assertThatThrownBy(() -> serwis.utworzDzial(99L, new ZapiszDzialRequest("Dział Sprzedaży", 2L)))
                 .isInstanceOf(BladBiznesowyException.class);
         verify(dzialy, never()).save(any());
     }
@@ -73,10 +78,16 @@ class DzialServiceTest {
         Dzial dzial = new Dzial("Dział IT");
         dzial.setId(10L);
         when(dzialy.findById(10L)).thenReturn(Optional.of(dzial));
-        when(uzytkownicy.findById(2L)).thenReturn(Optional.of(pracownik));
 
-        serwis.przypiszPracownika(10L, 2L);
+        serwis.przypiszPracownika(99L, 10L, 2L);
 
         assertThat(pracownik.getDzial()).isEqualTo(dzial);
+    }
+
+    @Test
+    void pracownikNieMozeTworzycDzialu() {
+        assertThatThrownBy(() -> serwis.utworzDzial(2L, new ZapiszDzialRequest("Dział HR", null)))
+                .isInstanceOf(BrakUprawnienException.class);
+        verify(dzialy, never()).save(any());
     }
 }

@@ -14,9 +14,11 @@ import java.util.List;
 public class DzialController {
 
     private final DzialService serwis;
+    private final AktualnyUzytkownik aktualny;
 
-    public DzialController(DzialService serwis) {
+    public DzialController(DzialService serwis, AktualnyUzytkownik aktualny) {
         this.serwis = serwis;
+        this.aktualny = aktualny;
     }
 
     @GetMapping
@@ -32,17 +34,17 @@ public class DzialController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public DzialDto utworz(@RequestBody ZapiszDzialRequest dane) {
-        return serwis.utworzDzial(dane);
+        return serwis.utworzDzial(aktualny.id(), dane);
     }
 
     @PutMapping("/{id}")
     public DzialDto edytuj(@PathVariable Long id, @RequestBody ZapiszDzialRequest dane) {
-        return serwis.edytujDzial(id, dane);
+        return serwis.edytujDzial(aktualny.id(), id, dane);
     }
 
     @PutMapping("/{dzialId}/pracownicy/{uzytkownikId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void przypiszPracownika(@PathVariable Long dzialId, @PathVariable Long uzytkownikId) {
-        serwis.przypiszPracownika(dzialId, uzytkownikId);
+        serwis.przypiszPracownika(aktualny.id(), dzialId, uzytkownikId);
     }
 }

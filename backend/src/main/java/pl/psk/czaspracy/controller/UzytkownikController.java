@@ -15,9 +15,11 @@ import java.util.List;
 public class UzytkownikController {
 
     private final UzytkownikService serwis;
+    private final AktualnyUzytkownik aktualny;
 
-    public UzytkownikController(UzytkownikService serwis) {
+    public UzytkownikController(UzytkownikService serwis, AktualnyUzytkownik aktualny) {
         this.serwis = serwis;
+        this.aktualny = aktualny;
     }
 
     @GetMapping
@@ -33,21 +35,21 @@ public class UzytkownikController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public UzytkownikDto utworz(@RequestBody UtworzUzytkownikaRequest dane) {
-        return serwis.utworzUzytkownika(dane);
+        return serwis.utworzUzytkownika(aktualny.id(), dane);
     }
 
     @PutMapping("/{id}")
     public UzytkownikDto edytuj(@PathVariable Long id, @RequestBody EdytujUzytkownikaRequest dane) {
-        return serwis.edytujUzytkownika(id, dane);
+        return serwis.edytujUzytkownika(aktualny.id(), id, dane);
     }
 
     @PostMapping("/{id}/zablokuj")
     public UzytkownikDto zablokuj(@PathVariable Long id) {
-        return serwis.zablokujKonto(id);
+        return serwis.zablokujKonto(aktualny.id(), id);
     }
 
     @PostMapping("/{id}/odblokuj")
     public UzytkownikDto odblokuj(@PathVariable Long id) {
-        return serwis.odblokujKonto(id);
+        return serwis.odblokujKonto(aktualny.id(), id);
     }
 }

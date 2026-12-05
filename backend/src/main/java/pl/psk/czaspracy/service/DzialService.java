@@ -20,10 +20,12 @@ public class DzialService {
 
     private final DzialRepository dzialy;
     private final UzytkownikRepository uzytkownicy;
+    private final UprawnieniaService uprawnienia;
 
-    public DzialService(DzialRepository dzialy, UzytkownikRepository uzytkownicy) {
+    public DzialService(DzialRepository dzialy, UzytkownikRepository uzytkownicy, UprawnieniaService uprawnienia) {
         this.dzialy = dzialy;
         this.uzytkownicy = uzytkownicy;
+        this.uprawnienia = uprawnienia;
     }
 
     @Transactional(readOnly = true)
@@ -38,7 +40,8 @@ public class DzialService {
         return DzialDto.z(znajdzDzial(id));
     }
 
-    public DzialDto utworzDzial(ZapiszDzialRequest dane) {
+    public DzialDto utworzDzial(Long adminId, ZapiszDzialRequest dane) {
+        uprawnienia.wymagajRoli(adminId, Rola.ADMINISTRATOR);
         String nazwa = sprawdzNazwe(dane != null ? dane.nazwa() : null);
         if (dzialy.findByNazwaIgnoreCase(nazwa).isPresent()) {
             throw new BladBiznesowyException("Dział o nazwie \"" + nazwa + "\" już istnieje.");
@@ -56,7 +59,8 @@ public class DzialService {
         return DzialDto.z(dzial);
     }
 
-    public DzialDto edytujDzial(Long id, ZapiszDzialRequest dane) {
+    public DzialDto edytujDzial(Long adminId, Long id, ZapiszDzialRequest dane) {
+        uprawnienia.wymagajRoli(adminId, Rola.ADMINISTRATOR);
         Dzial dzial = znajdzDzial(id);
         String nazwa = sprawdzNazwe(dane != null ? dane.nazwa() : null);
 
@@ -77,7 +81,8 @@ public class DzialService {
         return DzialDto.z(dzial);
     }
 
-    public void przypiszPracownika(Long dzialId, Long uzytkownikId) {
+    public void przypiszPracownika(Long adminId, Long dzialId, Long uzytkownikId) {
+        uprawnienia.wymagajRoli(adminId, Rola.ADMINISTRATOR);
         Dzial dzial = znajdzDzial(dzialId);
         Uzytkownik pracownik = uzytkownicy.findById(uzytkownikId)
                 .orElseThrow(() -> new NieZnalezionoException("Nie ma użytkownika o id " + uzytkownikId));

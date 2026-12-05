@@ -34,6 +34,7 @@ export default function Logowanie() {
   return (
     <section className="logowanie-sekcja">
       <h1>Logowanie</h1>
+      <p className="logowanie-opis">Użyj adresu e-mail i hasła swojego konta. Konto zakłada administrator.</p>
       <form className="karta formularz-logowania" onSubmit={wyslij}>
         <label className="pole">
           <span>Adres e-mail</span>

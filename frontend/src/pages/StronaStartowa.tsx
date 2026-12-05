@@ -4,7 +4,7 @@ import { api } from '../api'
 import type { StatusSerwera } from '../typy'
 import { useAktualnyUzytkownik } from '../uzytkownik/kontekst'
 
-/** Strona startowa: stan polaczenia z backendem i skrot do logowania lub panelu uzytkownika. */
+/** Strona startowa: krotki opis systemu, skrot do logowania lub panelu i stan polaczenia z backendem. */
 export default function StronaStartowa() {
   const { uzytkownik } = useAktualnyUzytkownik()
   const [status, setStatus] = useState<StatusSerwera | null>(null)
@@ -18,23 +18,26 @@ export default function StronaStartowa() {
 
   return (
     <section>
-      <h1>System rejestracji czasu pracy</h1>
-      {status && (
-        <p className="ok">
-          Backend działa. Czas serwera: {new Date(status.czasSerwera).toLocaleString('pl-PL')}
-        </p>
-      )}
-      {blad && <p className="blad">Brak połączenia z backendem. {blad}</p>}
-      {!status && !blad && <p>Sprawdzanie połączenia z backendem...</p>}
+      <h1>{uzytkownik ? `Dzień dobry, ${uzytkownik.imie}` : 'Rejestracja czasu pracy'}</h1>
+      <p className="start-wstep">
+        Zapisuj rozpoczęcie i zakończenie pracy jednym kliknięciem. System sam liczy przepracowane
+        godziny, przerwy i nadgodziny.
+      </p>
       {uzytkownik ? (
-        <p>
-          Witaj, {uzytkownik.imie}. <Link to={panel}>Przejdź do swojego panelu</Link>
-        </p>
+        <Link to={panel} className="przycisk-glowny">
+          Przejdź do swojego panelu
+        </Link>
       ) : (
-        <p>
-          <Link to="/logowanie">Zaloguj się</Link>, aby korzystać z systemu.
-        </p>
+        <Link to="/logowanie" className="przycisk-glowny">
+          Zaloguj się
+        </Link>
       )}
+
+      <div className="stan-serwera">
+        {status && <>Serwer działa · {new Date(status.czasSerwera).toLocaleString('pl-PL')}</>}
+        {blad && <span className="blad">Brak połączenia z serwerem. {blad}</span>}
+        {!status && !blad && 'Sprawdzanie połączenia z serwerem…'}
+      </div>
     </section>
   )
 }

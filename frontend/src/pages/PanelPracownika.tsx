@@ -72,20 +72,27 @@ export default function PanelPracownika() {
     ? Math.max(0, Math.round((Date.now() - new Date(sesja.rozpoczecie).getTime()) / 60000) - minutyPrzerw(sesja.przerwy))
     : 0
 
+  const licznik = `${Math.floor(minutyTeraz / 60)}:${String(minutyTeraz % 60).padStart(2, '0')}`
+  const dataDzis = dzis.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })
+
   return (
     <section>
-      <h1>Mój czas pracy</h1>
+      <div className="tytul-strony">
+        <h1>Mój czas pracy</h1>
+        <span className="data-dzis">{dataDzis}</span>
+      </div>
 
       <div className={`karta status status-${stan.toLowerCase()}`}>
         <div>
           <div className="status-etykieta">{OPIS_STANU[stan]}</div>
+          <div className="licznik" aria-label={`Przepracowano ${czasTrwania(minutyTeraz)}`}>{licznik}</div>
           {sesja ? (
             <div className="status-opis">
-              Od {godzina(sesja.rozpoczecie)}, przepracowano {czasTrwania(minutyTeraz)}
-              {sesja.przerwy.length > 0 && `, przerwy: ${czasTrwania(minutyPrzerw(sesja.przerwy))}`}
+              Od {godzina(sesja.rozpoczecie)}
+              {sesja.przerwy.length > 0 && `, przerwy ${czasTrwania(minutyPrzerw(sesja.przerwy))}`}
             </div>
           ) : (
-            <div className="status-opis">Kliknij przycisk, aby rozpocząć pracę.</div>
+            <div className="status-opis">Nie masz rozpoczętej pracy.</div>
           )}
         </div>
         <div className="przyciski">

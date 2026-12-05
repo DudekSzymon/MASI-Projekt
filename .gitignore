@@ -19,7 +19,7 @@ coverage/
 .idea/
 *.iml
 .vscode/
-.claude/settings.local.json
+.claude/
 
 # --- System ---
 .DS_Store
